@@ -18,7 +18,7 @@ Before creating feature branches, push these skeleton files to `main` so all bra
 
 ## Branch Breakdown
 
-### 1. `feature/auth-users` — Authentication & Users
+### 1. `feature/auth-users` — Authentication &  (amine)
 
 #### Files to Create
 * **Backend**
@@ -37,7 +37,7 @@ Before creating feature branches, push these skeleton files to `main` so all bra
 
 ---
 
-### 2. `feature/equipements` — Equipment Management
+### 2. `feature/equipements` — Equipment Management (Omar)
 
 #### Files to Create
 * **Backend**
@@ -54,7 +54,7 @@ Before creating feature branches, push these skeleton files to `main` so all bra
 
 ---
 
-### 3. `feature/pannes-interventions` — Breakdowns & Repairs
+### 3. `feature/pannes-interventions` — Breakdowns & Repairs (Anass)
 
 #### Files to Create
 * **Backend**
@@ -74,7 +74,7 @@ Before creating feature branches, push these skeleton files to `main` so all bra
 
 ---
 
-### 4. `feature/historique-notifications` — History & Alerts
+### 4. `feature/historique-notifications` — History & Alerts (Sarah)
 
 #### Files to Create
 * **Backend**
