@@ -1,118 +1,109 @@
 # Sys_gestion_maintenance
-Shared Base on main (Before creating branches)
-Push these skeleton files first so all 4 branches work off the same foundation:
+# Maintenance Management Web App — Git Workflow & Branch Guide
 
-config/database.* (DB connection + initial schema/migrations for users, equipements, pannes, interventions, notifications)
+This guide defines the repository structure, branch responsibilities, and file ownership for the 4-branch development workflow to minimize merge conflicts.
 
-index.* / app.* (main server entry point)
+---
 
-views/layouts/main.* or src/components/Navbar.* (shared header/sidebar skeleton)
+## Shared Base on `main` (Setup First)
 
-public/css/style.css (global styles)
+Before creating feature branches, push these skeleton files to `main` so all branches build on the same foundation:
 
-Branch 1: feature/auth-users
-Files to CREATE:
+* `config/database.*` — Database connection + initial schema/migrations (`users`, `equipements`, `pannes`, `interventions`, `notifications`)
+* `index.*` / `app.*` — Main server entry point
+* `views/layouts/main.*` or `src/components/Navbar.*` — Shared header/sidebar skeleton
+* `public/css/style.css` — Global stylesheet
 
-Backend:
+---
 
-models/User.* — User schema/queries (nom, prenom, email, telephone, service, role, password).
+## Branch Breakdown
 
-controllers/authController.* — Logic for register, login, logout.
+### 1. `feature/auth-users` — Authentication & Users
 
-controllers/userController.* — Logic for profile update + Admin CRUD for users/technicians.
+#### Files to Create
+* **Backend**
+  * `models/User.*` — User schema/queries (`nom`, `prenom`, `email`, `telephone`, `service`, `role`, `password`)
+  * `controllers/authController.*` — Register, login, and logout logic
+  * `controllers/userController.*` — Profile update + Admin CRUD for users/technicians
+  * `middleware/authMiddleware.*` — Session/JWT verification + role guards (`isAdmin`, `isTechnicien`, `isEmploye`)
+  * `routes/authRoutes.*` & `routes/userRoutes.*` — Endpoints for `/login`, `/register`, `/profile`, `/admin/users`
+* **Frontend**
+  * `views/auth/login.*` & `views/auth/register.*`
+  * `views/users/profile.*` & `views/admin/usersList.*`
 
-middleware/authMiddleware.* — Session/JWT check + role guards (isAdmin, isTechnicien, isEmploye).
+#### Files to Modify
+* `app.*` — Register `authRoutes` and `userRoutes`
+* `Navbar.*` — Add Login/Logout and Profile links
 
-routes/authRoutes.* & routes/userRoutes.* — Endpoints for /login, /register, /profile, /admin/users.
+---
 
-Frontend:
+### 2. `feature/equipements` — Equipment Management
 
-views/auth/login.* & views/auth/register.*
+#### Files to Create
+* **Backend**
+  * `models/Equipement.*` — Schema/queries (`numero`, `nom`, `type`, `marque`, `date_achat`, `etat`)
+  * `controllers/equipementController.*` — Add, edit, delete, list, and filter equipment
+  * `routes/equipementRoutes.*` — Endpoints for `/equipements` (Admin role required for write actions)
+* **Frontend**
+  * `views/equipements/list.*` — Equipment table with search/filter by type, brand, or status
+  * `views/equipements/form.*` — Add/Edit equipment form (Admin)
 
-views/users/profile.* & views/admin/usersList.*
+#### Files to Modify
+* `app.*` — Register `equipementRoutes`
+* `Navbar.*` — Add **Équipements** link
 
-Files to MODIFY:
+---
 
-app.* — Register authRoutes and userRoutes.
+### 3. `feature/pannes-interventions` — Breakdowns & Repairs
 
-Navbar.* — Add Login/Logout and Profile links.
+#### Files to Create
+* **Backend**
+  * `models/Panne.*` — Schema/queries (`equipement_id`, `user_id`, `description`, `date_signalement`, `priorite`, `statut`)
+  * `models/Intervention.*` — Schema/queries (`panne_id`, `technicien_id`, `date_intervention`, `description_reparation`, `duree`, `pieces_remplacees`)
+  * `controllers/panneController.*` — Employee breakdown reporting and status tracking
+  * `controllers/interventionController.*` — Technician assignment/acceptance, repair logging, and status updates (`signalée`, `en cours`, `en réparation`, `réparée`, `non réparable`)
+  * `routes/panneRoutes.*` & `routes/interventionRoutes.*`
+* **Frontend**
+  * `views/pannes/reportForm.*` — Form for employees to select an equipment and report a breakdown
+  * `views/pannes/list.*` — Breakdown list (filtered by role: employees see their own; technicians/admins see all)
+  * `views/interventions/detail.*` — Technician view to accept interventions, log parts/duration, and update status
 
-Branch 2: feature/equipements
-Files to CREATE:
+#### Files to Modify
+* `app.*` — Register `panneRoutes` and `interventionRoutes`
+* `Navbar.*` — Add **Pannes** and **Interventions** links
 
-Backend:
+---
 
-models/Equipement.* — Schema/queries (numero, nom, type, marque, date_achat, etat).
+### 4. `feature/historique-notifications` — History & Alerts
 
-controllers/equipementController.* — Add, edit, delete, list, and filter equipment.
+#### Files to Create
+* **Backend**
+  * `models/Notification.*` — Schema/queries (`user_id`, `message`, `is_read`, `created_at`)
+  * `services/notificationService.*` — Helper functions (`notifyNewPanne()`, `notifyAssigned()`, `notifyCompleted()`) for in-app DB inserts and email alerts
+  * `controllers/historiqueController.*` — Past breakdowns, completed repairs, frequency stats, and problematic equipment queries
+  * `controllers/notificationController.*` — Fetch unread notifications and mark as read
+  * `routes/historiqueRoutes.*` & `routes/notificationRoutes.*`
+* **Frontend**
+  * `views/historique/dashboard.*` — Maintenance history table + breakdown frequency stats/charts
+  * `views/components/notificationBell.*` — Dropdown/badge for in-app alerts
 
-routes/equipementRoutes.* — Endpoints for /equipements (protected by admin role for write actions).
+#### Files to Modify *(after Branch 3 is merged)*
+* `app.*` — Register `historiqueRoutes` and `notificationRoutes`
+* `Navbar.*` — Add **Historique** link and the `notificationBell` component
+* `controllers/panneController.*` & `controllers/interventionController.*` — Trigger `notificationService` on breakdown creation, assignment, and completion
 
-Frontend:
+---
 
-views/equipements/list.* — Table with search/filter by type, brand, or status.
+## Merge Order
 
-views/equipements/form.* — Add/Edit equipment form (Admin).
+Merge branches into `main` in the following order to respect dependencies:
 
-Files to MODIFY:
+1. `feature/auth-users`
+2. `feature/equipements`
+3. `feature/pannes-interventions`
+4. `feature/historique-notifications`
 
-app.* — Register equipementRoutes.
-
-Navbar.* — Add "Équipements" link.
-
-Branch 3: feature/pannes-interventions
-Files to CREATE:
-
-Backend:
-
-models/Panne.* — Schema/queries (equipement_id, user_id, description, date_signalement, priorite, statut).
-
-models/Intervention.* — Schema/queries (panne_id, technicien_id, date_intervention, description_reparation, duree, pieces_remplacees).
-
-controllers/panneController.* — Employee reports a breakdown; view current status.
-
-controllers/interventionController.* — Technician accepts/is assigned an intervention, logs repair details, updates status (signalée, en cours, en réparation, réparée, non réparable).
-
-routes/panneRoutes.* & routes/interventionRoutes.*
-
-Frontend:
-
-views/pannes/reportForm.* — Form for employees to select an equipment and declare a breakdown.
-
-views/pannes/list.* — List of breakdowns (filtered by role: employee sees theirs, technician/admin sees all).
-
-views/interventions/detail.* — Technician view to accept, log parts/duration, and update status.
-
-Files to MODIFY:
-
-app.* — Register panneRoutes and interventionRoutes.
-
-Navbar.* — Add "Pannes" and "Interventions" links.
-
-Branch 4: feature/historique-notifications
-Files to CREATE:
-
-Backend:
-
-models/Notification.* — Schema/queries (user_id, message, is_read, created_at).
-
-services/notificationService.* — Reusable helper functions (notifyNewPanne(), notifyAssigned(), notifyCompleted()) handling both in-app DB inserts and email sending.
-
-controllers/historiqueController.* — Queries for past breakdowns, completed repairs, breakdown frequency stats, and problematic equipment.
-
-controllers/notificationController.* — Fetch unread notifications and mark as read.
-
-routes/historiqueRoutes.* & routes/notificationRoutes.*
-
-Frontend:
-
-views/historique/dashboard.* — Maintenance history table + stats/charts for frequent breakdowns.
-
-views/components/notificationBell.* — Dropdown/badge for in-app alerts.
-
-Files to MODIFY (after Branch 3 is merged):
-
-app.* — Register historiqueRoutes and notificationRoutes.
+> **Tip:** Avoid editing files outside your branch's scope. Shared edits should stay limited to route registration in `app.*` and navigation links in `Navbar.*`.cationRoutes.
 
 Navbar.* — Add "Historique" link and the notificationBell component.
 
