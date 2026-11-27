@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fb4dc"/><stop offset=".42" stop-color="#b7d2ec"/><stop offset="1" stop-color="#d3e5f6"/>
+    </linearGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dbeaf8" stop-opacity="0"/><stop offset="1" stop-color="#dbeaf8" stop-opacity=".8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <circle cx="1260" cy="145" r="235" fill="#dbeaf8" opacity=".18"/>
+  <circle cx="1260" cy="145" r="175" fill="none" stroke="#dbeaf8" stroke-width="2" opacity=".18"/>
+  <path d="M0 650 C220 590 430 645 650 610 S1120 585 1600 630 V900 H0Z" fill="#a6c4e2" opacity=".28"/>
+  <path d="M0 735 C260 685 460 735 720 700 S1250 690 1600 720 V900 H0Z" fill="#7ba3cd" opacity=".22"/>
+  <rect y="540" width="1600" height="360" fill="url(#mist)"/>
+
+  <!-- No connection symbol, replacing the building -->
+  <g transform="translate(185 690)" fill="none" stroke="#5b89ba" stroke-linecap="round" stroke-linejoin="round" opacity=".48">
+    <path d="M-102 -30 Q0 -128 102 -30" stroke-width="17"/>
+    <path d="M-67 5 Q0 -62 67 5" stroke-width="17"/>
+    <path d="M-31 39 Q0 8 31 39" stroke-width="17"/>
+    <circle cx="0" cy="72" r="10" fill="#5b89ba" stroke="none"/>
+    <path d="M-105 -104 L105 106" stroke="#dbeaf8" stroke-width="34"/>
+    <path d="M-105 -104 L105 106" stroke="#5b89ba" stroke-width="17"/>
+    <path d="M-128 116 H-64 M64 116 H128" stroke-width="10" opacity=".6"/>
+  </g>
+
+  <!-- More visible maintenance gear -->
+  <g transform="translate(1390 655)" opacity=".48">
+    <g fill="#5b89ba">
+      <rect x="-23" y="-145" width="46" height="66" rx="8"/>
+      <rect x="-23" y="79" width="46" height="66" rx="8"/>
+      <rect x="-145" y="-23" width="66" height="46" rx="8"/>
+      <rect x="79" y="-23" width="66" height="46" rx="8"/>
+      <rect x="-23" y="-145" width="46" height="66" rx="8" transform="rotate(45)"/>
+      <rect x="-23" y="-145" width="46" height="66" rx="8" transform="rotate(90)"/>
+      <rect x="-23" y="-145" width="46" height="66" rx="8" transform="rotate(135)"/>
+    </g>
+    <circle r="103" fill="#dbeaf8"/>
+    <circle r="76" fill="#5b89ba"/>
+    <circle r="34" fill="#dbeaf8"/>
+  </g>
+  <path d="M0 820 Q300 780 620 810 T1200 805 T1600 820 V900 H0Z" fill="#5b89ba" opacity=".18"/>
+</svg>

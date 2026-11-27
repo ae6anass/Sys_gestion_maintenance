@@ -1,0 +1,472 @@
+/* ==========================================================
+   Pages d'authentification (connexion / inscription)
+   Thème : forêt bleu-cyan + carte en verre dépoli
+   ========================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --cyan-dark: #082f49;
+  --cyan-deep: #0c4a6e;
+  --cyan-accent: #0284c7;
+  --cyan-bright: #38bdf8;
+  --cyan-glow: rgba(56, 189, 248, 0.35);
+  --glass: rgba(224, 242, 254, 0.28);
+  --glass-border: rgba(186, 230, 253, 0.65);
+  --error-text: #06283d;
+  --error-bg: rgba(224, 242, 254, 0.72);
+  --error-border: rgba(2, 132, 199, 0.45);
+}
+
+html {
+  min-height: 100%;
+}
+
+body.auth {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  font-family: "Poppins", "Segoe UI", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--cyan-dark);
+
+  background:
+    linear-gradient(180deg, rgba(8, 47, 73, 0.25), rgba(2, 132, 199, 0.2)),
+    #a5d8ff url("maintenance.svg") center bottom / cover no-repeat;
+  background-attachment: fixed;
+}
+
+/* ===== Liens en style bouton ===== */
+
+a.btn-link,
+.auth-links a,
+.options a,
+.switch a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--cyan-dark);
+  color: #e0f2fe;
+  border: 1.5px solid rgba(186, 230, 253, 0.75);
+  border-radius: 6px;
+  text-decoration: none;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+a.btn-link:hover,
+.auth-links a:hover,
+.options a:hover,
+.switch a:hover {
+  background: var(--cyan-bright);
+  color: var(--cyan-dark);
+  border-color: #e0f2fe;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px var(--cyan-glow);
+}
+
+a.btn-link:active,
+.auth-links a:active,
+.options a:active,
+.switch a:active {
+  transform: translateY(0);
+}
+
+/* ===== Barre de navigation ===== */
+
+.auth-nav {
+  position: relative;
+  z-index: 5;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+
+  padding: 22px 56px;
+}
+
+.auth-logo {
+  color: #e0f2fe;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  text-decoration: none;
+  text-shadow: 0 2px 10px rgba(8, 47, 73, 0.35);
+}
+
+.auth-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.auth-links a {
+  padding: 8px 20px;
+  font-size: 14px;
+}
+
+.auth-links a.nav-btn {
+  padding: 9px 28px;
+  background: var(--cyan-accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.auth-links a.nav-btn:hover {
+  background: var(--cyan-bright);
+  color: var(--cyan-dark);
+}
+
+/* ===== Zone centrale ===== */
+
+.auth-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px 60px;
+}
+
+/* ===== Carte en verre dépoli ===== */
+
+.glass-card {
+  position: relative;
+
+  width: 100%;
+  max-width: 420px;
+  padding: 44px 46px 36px;
+
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+
+  border: 1.5px solid var(--glass-border);
+  border-radius: 12px;
+  box-shadow: 0 18px 50px rgba(8, 47, 73, 0.32);
+
+  animation: appear 0.5s ease;
+}
+
+.glass-card.wide {
+  max-width: 560px;
+}
+
+.glass-card[hidden] {
+  display: none;
+}
+
+.glass-card h1 {
+  margin-bottom: 30px;
+
+  text-align: center;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--cyan-dark);
+}
+
+/* Bouton de fermeture (×) */
+
+.close-btn {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+
+  width: 36px;
+  height: 36px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--cyan-dark);
+  color: #e0f2fe;
+  border: 1.5px solid var(--glass-border);
+  border-radius: 0 12px 0 14px;
+
+  font-size: 22px;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.close-btn:hover {
+  background: var(--cyan-accent);
+  color: #fff;
+}
+
+/* ===== Champs (soulignés, avec icône) ===== */
+
+.field {
+  position: relative;
+  margin-bottom: 26px;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  padding: 8px 30px 8px 0;
+
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid var(--cyan-dark);
+  border-radius: 0;
+  outline: none;
+
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--cyan-dark);
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.field select {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.field input::placeholder {
+  color: var(--cyan-dark);
+  opacity: 0.85;
+}
+
+.field input:focus,
+.field select:focus {
+  border-bottom-color: var(--cyan-accent);
+  box-shadow: 0 2px 0 0 var(--cyan-accent);
+}
+
+/* Autofill du navigateur : garder le style verre bleu-cyan */
+.field input:-webkit-autofill {
+  -webkit-text-fill-color: var(--cyan-dark);
+  transition: background-color 9999s ease 0s;
+}
+
+.field .icon {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  width: 15px;
+  height: 15px;
+  color: var(--cyan-dark);
+  pointer-events: none;
+}
+
+.field.select-field::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  margin-top: -4px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--cyan-dark);
+  border-bottom: 2px solid var(--cyan-dark);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 26px;
+}
+
+/* Libellés accessibles mais invisibles (le placeholder fait office de label) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ===== Se souvenir de moi / Mot de passe oublié ===== */
+
+.options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  margin: -6px 0 20px;
+  font-size: 12.5px;
+}
+
+.options label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  color: var(--cyan-dark);
+}
+
+.options input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--cyan-accent);
+}
+
+.options a {
+  padding: 5px 12px;
+  font-size: 12px;
+}
+
+/* ===== Bouton principal ===== */
+
+.btn-primary {
+  display: block;
+  width: 100%;
+  padding: 12px 18px;
+
+  background: var(--cyan-dark);
+  color: #e0f2fe;
+  border: 1.5px solid rgba(186, 230, 253, 0.55);
+  border-radius: 6px;
+
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.btn-primary:hover {
+  background: var(--cyan-accent);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px var(--cyan-glow);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+/* ===== Message d'erreur ===== */
+
+.error {
+  margin-top: 16px;
+  padding: 9px 12px;
+
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--error-text);
+
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  border-radius: 6px;
+}
+
+/* ===== Lien bas de carte ===== */
+
+.switch {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--cyan-dark);
+}
+
+.switch a {
+  margin-left: 6px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ===== Accessibilité ===== */
+
+:focus-visible {
+  outline: 2px solid #e0f2fe;
+  outline-offset: 3px;
+}
+
+.field input:focus-visible,
+.field select:focus-visible {
+  outline: none;
+}
+
+/* ===== Animation ===== */
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ===== Responsive ===== */
+
+@media (max-width: 820px) {
+  .auth-nav {
+    padding: 16px 22px;
+  }
+
+  .auth-links {
+    gap: 0;
+  }
+
+  /* Sur petit écran, on garde seulement le bouton de connexion */
+  .auth-links a:not(.nav-btn) {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .glass-card,
+  .glass-card.wide {
+    padding: 40px 26px 28px;
+  }
+
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+}

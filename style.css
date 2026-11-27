@@ -1,0 +1,806 @@
+/* ==========================================================
+   Unified stylesheet — blue-cyan forest theme
+   Every component (login, profile, nav, footer) shares the
+   same building blocks as the login page:
+     • frosted glass cards
+     • underlined fields
+     • dark-cyan "button" controls with a light border
+     • soft cyan glow on hover
+   ========================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --cyan-dark: #082f49;
+  --cyan-deep: #0c4a6e;
+  --cyan-accent: #0284c7;
+  --cyan-bright: #38bdf8;
+  --cyan-glow: rgba(56, 189, 248, 0.35);
+  --cyan-text: #e0f2fe;
+
+  --glass: rgba(224, 242, 254, 0.28);
+  --glass-border: rgba(186, 230, 253, 0.65);
+  --control-border: rgba(186, 230, 253, 0.75);
+
+  --error-text: #06283d;
+  --error-bg: rgba(224, 242, 254, 0.72);
+  --error-border: rgba(2, 132, 199, 0.45);
+
+  --radius-card: 12px;
+  --radius-control: 6px;
+  --shadow-card: 0 18px 50px rgba(8, 47, 73, 0.32);
+}
+
+html {
+  min-height: 100%;
+}
+
+main {
+  flex: 1;
+}
+
+body.auth {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  font-family: "Poppins", "Segoe UI", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--cyan-dark);
+
+  background:
+    linear-gradient(180deg, rgba(8, 47, 73, 0.25), rgba(2, 132, 199, 0.2)),
+    #a5d8ff url("maintenance.svg") center bottom / cover no-repeat;
+  background-attachment: fixed;
+}
+
+/* ==========================================================
+   LINKS STYLED AS BUTTONS
+   (login links, "forgot password", "switch" links, navigation)
+   ========================================================== */
+
+a.btn-link,
+.auth-links a,
+.nav-links a,
+.options a,
+.switch a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--cyan-dark);
+  color: var(--cyan-text);
+  border: 1.5px solid var(--control-border);
+  border-radius: var(--radius-control);
+  text-decoration: none;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+a.btn-link:hover,
+.auth-links a:hover,
+.nav-links a:hover,
+.options a:hover,
+.switch a:hover {
+  background: var(--cyan-bright);
+  color: var(--cyan-dark);
+  border-color: var(--cyan-text);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px var(--cyan-glow);
+}
+
+a.btn-link:active,
+.auth-links a:active,
+.nav-links a:active,
+.options a:active,
+.switch a:active {
+  transform: translateY(0);
+}
+
+/* ==========================================================
+   NAVIGATION BARS
+   Login nav (.auth-nav) and site nav (.site-nav) look identical:
+   transparent bar, light logo, button-style links.
+   ========================================================== */
+
+.auth-nav,
+.site-nav {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+}
+
+.auth-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+
+  padding: 22px 56px;
+}
+
+.nav-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 22px 56px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+/* Logo */
+
+.auth-logo,
+.site-logo {
+  color: var(--cyan-text);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  text-decoration: none;
+  text-shadow: 0 2px 10px rgba(8, 47, 73, 0.35);
+  white-space: nowrap;
+}
+
+.site-logo span {
+  color: var(--cyan-bright);
+}
+
+/* Link groups */
+
+.auth-links,
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.nav-links {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.auth-links a,
+.nav-links a {
+  padding: 8px 20px;
+  font-size: 14px;
+}
+
+/* Highlighted / current-page link */
+
+.auth-links a.nav-btn,
+.nav-links a.active,
+.nav-links a[aria-current="page"] {
+  padding: 9px 28px;
+  background: var(--cyan-accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.auth-links a.nav-btn:hover,
+.nav-links a.active:hover,
+.nav-links a[aria-current="page"]:hover {
+  background: var(--cyan-bright);
+  color: var(--cyan-dark);
+}
+
+/* ==========================================================
+   CENTRAL AREA
+   ========================================================== */
+
+.auth-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px 60px;
+}
+
+/* ==========================================================
+   FROSTED GLASS CARD
+   .glass-card (login / sign-up) and .panel (profile) are the
+   same component.
+   ========================================================== */
+
+.glass-card,
+.panel {
+  position: relative;
+
+  width: 100%;
+  max-width: 420px;
+  padding: 44px 46px 36px;
+
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+
+  border: 1.5px solid var(--glass-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+
+  animation: appear 0.5s ease;
+}
+
+.panel {
+  margin: 30px auto;
+}
+
+.glass-card.wide {
+  max-width: 560px;
+}
+
+.glass-card[hidden],
+.panel[hidden] {
+  display: none;
+}
+
+.panel form {
+  width: 100%;
+}
+
+/* Card titles */
+
+.glass-card h1,
+.panel h1,
+.panel h2 {
+  margin-bottom: 30px;
+
+  text-align: center;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--cyan-dark);
+}
+
+/* Subtitle / role */
+
+.subtitle {
+  margin-top: 18px;
+
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--cyan-dark);
+}
+
+/* Close button (×) */
+
+.close-btn {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+
+  width: 36px;
+  height: 36px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--cyan-dark);
+  color: var(--cyan-text);
+  border: 1.5px solid var(--glass-border);
+  border-radius: 0 var(--radius-card) 0 14px;
+
+  font-size: 22px;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.close-btn:hover {
+  background: var(--cyan-accent);
+  color: #fff;
+}
+
+/* ==========================================================
+   FIELDS (underlined, optional icon)
+   .field (login) and .input-group (profile) are the same
+   component; the profile version adds a visible label.
+   ========================================================== */
+
+.field,
+.input-group {
+  position: relative;
+  margin-bottom: 26px;
+}
+
+.input-group label {
+  display: block;
+  margin-bottom: 6px;
+
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--cyan-dark);
+}
+
+.field input,
+.field select,
+.input-group input,
+.input-group select {
+  display: block;
+  width: 100%;
+  padding: 8px 30px 8px 0;
+
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid var(--cyan-dark);
+  border-radius: 0;
+  outline: none;
+
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--cyan-dark);
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.field select,
+.input-group select {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.field select option,
+.input-group select option {
+  background: var(--cyan-text);
+  color: var(--cyan-dark);
+}
+
+/* Select arrow — .field uses a pseudo-element, .input-group
+   draws it on the select itself (a label sits above it) */
+
+.field.select-field::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  margin-top: -4px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--cyan-dark);
+  border-bottom: 2px solid var(--cyan-dark);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.input-group select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 3l4 4 4-4' fill='none' stroke='%23082f49' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 2px center;
+  background-size: 10px;
+}
+
+.field input::placeholder,
+.input-group input::placeholder {
+  color: var(--cyan-dark);
+  opacity: 0.85;
+}
+
+.field input:focus,
+.field select:focus,
+.input-group input:focus,
+.input-group select:focus {
+  border-bottom-color: var(--cyan-accent);
+  box-shadow: 0 2px 0 0 var(--cyan-accent);
+}
+
+/* Browser autofill: keep the blue-cyan glass look */
+.field input:-webkit-autofill,
+.input-group input:-webkit-autofill {
+  -webkit-text-fill-color: var(--cyan-dark);
+  transition: background-color 9999s ease 0s;
+}
+
+.field .icon,
+.input-group .icon {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  width: 15px;
+  height: 15px;
+  color: var(--cyan-dark);
+  pointer-events: none;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 26px;
+}
+
+/* Visually hidden labels (the placeholder acts as the label) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ==========================================================
+   REMEMBER ME / FORGOT PASSWORD
+   ========================================================== */
+
+.options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  margin: -6px 0 20px;
+  font-size: 12.5px;
+}
+
+.options label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  color: var(--cyan-dark);
+}
+
+.options input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--cyan-accent);
+}
+
+.options a {
+  padding: 5px 12px;
+  font-size: 12px;
+}
+
+/* ==========================================================
+   PRIMARY BUTTON
+   .btn-primary (login) and .login-btn (profile) are the same
+   component.
+   ========================================================== */
+
+.btn-primary,
+.login-btn {
+  display: block;
+  width: 100%;
+  padding: 12px 18px;
+
+  background: var(--cyan-dark);
+  color: var(--cyan-text);
+  border: 1.5px solid rgba(186, 230, 253, 0.55);
+  border-radius: var(--radius-control);
+
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.login-btn {
+  margin-top: 24px;
+}
+
+.btn-primary:hover,
+.login-btn:hover {
+  background: var(--cyan-accent);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px var(--cyan-glow);
+}
+
+.btn-primary:active,
+.login-btn:active {
+  transform: translateY(0);
+}
+
+/* ==========================================================
+   MESSAGES
+   .error (login) and #message (profile) are the same component.
+   They disappear when empty.
+   ========================================================== */
+
+.error,
+#message {
+  margin-top: 16px;
+  padding: 9px 12px;
+
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--error-text);
+
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  border-radius: var(--radius-control);
+}
+
+.error:empty,
+#message:empty {
+  display: none;
+}
+
+/* ==========================================================
+   CARD FOOTER LINK
+   ========================================================== */
+
+.switch {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--cyan-dark);
+}
+
+.switch a {
+  margin-left: 6px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ==========================================================
+   SITE FOOTER
+   Dark-cyan surface with the same light border and soft glow
+   used by the buttons and the close (×) control.
+   ========================================================== */
+
+.site-footer {
+  width: 100%;
+  margin-top: auto;
+
+  background: rgba(8, 47, 73, 0.88);
+  color: var(--cyan-text);
+
+  border-top: 1.5px solid var(--glass-border);
+
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+
+  box-shadow: 0 -8px 30px rgba(8, 47, 73, 0.18);
+}
+
+.footer-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 42px 56px 32px;
+
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 60px;
+}
+
+.footer-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer-section h3,
+.footer-section h4 {
+  margin-bottom: 6px;
+
+  color: var(--cyan-bright);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.footer-about h3 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.footer-about h3 span {
+  color: var(--cyan-text);
+}
+
+.footer-section p {
+  color: rgba(224, 242, 254, 0.82);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+/* Links inside the footer reuse the button look */
+.footer-section a {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+
+  padding: 6px 14px;
+
+  background: transparent;
+  color: var(--cyan-text);
+  border: 1.5px solid var(--control-border);
+  border-radius: var(--radius-control);
+
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.footer-section a:hover {
+  background: var(--cyan-bright);
+  color: var(--cyan-dark);
+  border-color: var(--cyan-text);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px var(--cyan-glow);
+}
+
+.footer-bottom {
+  padding: 18px 20px;
+
+  text-align: center;
+
+  background: rgba(2, 20, 35, 0.35);
+  border-top: 1px solid rgba(186, 230, 253, 0.2);
+}
+
+.footer-bottom p {
+  color: rgba(224, 242, 254, 0.7);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* ==========================================================
+   ACCESSIBILITY
+   ========================================================== */
+
+:focus-visible {
+  outline: 2px solid var(--cyan-text);
+  outline-offset: 3px;
+}
+
+/* Fields already show a focus underline */
+.field input:focus-visible,
+.field select:focus-visible,
+.input-group input:focus-visible,
+.input-group select:focus-visible {
+  outline: none;
+}
+
+/* ==========================================================
+   ANIMATION
+   ========================================================== */
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+
+@media (max-width: 820px) {
+  .auth-nav {
+    padding: 16px 22px;
+  }
+
+  .nav-container {
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px 22px;
+  }
+
+  .auth-links {
+    gap: 0;
+  }
+
+  /* On small screens the login nav keeps only the highlighted button */
+  .auth-links a:not(.nav-btn) {
+    display: none;
+  }
+
+  .nav-links {
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .nav-links a {
+    padding: 7px 14px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 700px) {
+  .footer-container {
+    grid-template-columns: 1fr;
+    gap: 30px;
+    padding: 32px 24px;
+  }
+
+  .footer-section {
+    text-align: center;
+  }
+
+  .footer-section a {
+    align-self: center;
+  }
+}
+
+@media (max-width: 520px) {
+  .glass-card,
+  .glass-card.wide,
+  .panel {
+    padding: 40px 26px 28px;
+  }
+
+  .panel {
+    max-width: calc(100% - 32px);
+    margin: 20px auto;
+  }
+
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+
+  .nav-links {
+    gap: 6px;
+  }
+
+  .nav-links a {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .footer-container {
+    padding: 28px 20px;
+  }
+
+  .footer-section p {
+    font-size: 12px;
+  }
+}
