@@ -1,0 +1,273 @@
+<%- include('../partials/layoutTop') %>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">Gestion des Utilisateurs &amp; Techniciens</h2>
+    <div class="d-flex flex-wrap gap-2 mt-1">
+      <span class="badge bg-secondary-subtle text-dark border">Total affiché : <strong><%= counts.total %></strong></span>
+      <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Admins : <strong><%= counts.admins %></strong></span>
+      <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Techniciens : <strong><%= counts.techniciens %></strong></span>
+      <span class="badge bg-light text-dark border">Employés : <strong><%= counts.employes %></strong></span>
+    </div>
+  </div>
+  <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addUserModal">
+    <i class="bi bi-person-plus me-1"></i>Nouvel utilisateur
+  </button>
+</div>
+
+<!-- Filtres -->
+<div class="card admin-card shadow-sm mb-4">
+  <div class="card-body">
+    <form method="GET" action="/admin/users" class="row g-2 align-items-end">
+      <div class="col-12 col-md-5">
+        <label class="form-label small fw-semibold text-muted">Recherche</label>
+        <input type="text" name="search" class="form-control" placeholder="Nom, prénom, e-mail ou service..." value="<%= filters.search %>">
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label small fw-semibold text-muted">Rôle</label>
+        <select name="role" class="form-select">
+          <option value="">Tous les rôles</option>
+          <option value="admin" <%= filters.role === 'admin' ? 'selected' : '' %>>Administrateur</option>
+          <option value="technicien" <%= filters.role === 'technicien' ? 'selected' : '' %>>Technicien</option>
+          <option value="employe" <%= filters.role === 'employe' ? 'selected' : '' %>>Employé</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small fw-semibold text-muted">Service</label>
+        <select name="service" class="form-select">
+          <option value="">Tous</option>
+          <% services.forEach((s) => { %>
+            <option value="<%= s %>" <%= filters.service === s ? 'selected' : '' %>><%= s %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="col-12 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-dark w-100"><i class="bi bi-funnel me-1"></i>Filtrer</button>
+        <a href="/admin/users" class="btn btn-outline-secondary" title="Réinitialiser">
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Tableau -->
+<div class="card admin-card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover table-admin mb-0">
+      <thead>
+        <tr>
+          <th>Utilisateur</th>
+          <th>Contact</th>
+          <th>Service</th>
+          <th>Rôle</th>
+          <th>Charge technicien</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (users.length === 0) { %>
+          <tr>
+            <td colspan="6" class="text-center text-muted py-5">Aucun utilisateur trouvé.</td>
+          </tr>
+        <% } %>
+        <% users.forEach((u) => { %>
+          <% const isSelf = currentUser && Number(u.id) === Number(currentUser.id); %>
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <span class="avatar-circle bg-<%= u.role === 'admin' ? 'danger' : (u.role === 'technicien' ? 'primary' : 'secondary') %> bg-opacity-10 text-<%= u.role === 'admin' ? 'danger' : (u.role === 'technicien' ? 'primary' : 'secondary') %>">
+                  <%= (u.prenom ? u.prenom.charAt(0) : '').toUpperCase() %><%= (u.nom ? u.nom.charAt(0) : '').toUpperCase() %>
+                </span>
+                <div>
+                  <div class="fw-semibold">
+                    <%= u.prenom %> <%= u.nom %>
+                    <% if (isSelf) { %><span class="badge bg-info-subtle text-info-emphasis ms-1">Vous</span><% } %>
+                  </div>
+                  <small class="text-muted">ID #<%= u.id %></small>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="small"><%= u.email %></div>
+              <small class="text-muted"><%= u.telephone || '—' %></small>
+            </td>
+            <td><%= u.service || '—' %></td>
+            <td>
+              <span class="badge bg-<%= u.role === 'admin' ? 'danger' : (u.role === 'technicien' ? 'primary' : 'secondary') %>">
+                <%= u.role %>
+              </span>
+            </td>
+            <td>
+              <% if (u.role === 'technicien') { %>
+                <span class="badge bg-<%= Number(u.active_interventions) > 2 ? 'warning text-dark' : 'info-subtle text-info-emphasis border border-info-subtle' %>">
+                  <i class="bi bi-wrench me-1"></i><%= u.active_interventions %> active(s)
+                </span>
+                <small class="text-muted d-block mt-1"><%= u.completed_interventions %> terminée(s)</small>
+              <% } else { %>
+                <span class="text-muted small">—</span>
+              <% } %>
+            </td>
+            <td class="text-end">
+              <div class="btn-group btn-group-sm">
+                <button
+                  type="button"
+                  class="btn btn-outline-primary"
+                  data-bs-toggle="modal"
+                  data-bs-target="#editUserModal"
+                  data-id="<%= u.id %>"
+                  data-nom="<%= u.nom %>"
+                  data-prenom="<%= u.prenom %>"
+                  data-email="<%= u.email %>"
+                  data-telephone="<%= u.telephone || '' %>"
+                  data-service="<%= u.service || '' %>"
+                  data-role="<%= u.role %>"
+                  title="Modifier"
+                >
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-outline-danger"
+                  <%= isSelf ? 'disabled title="Suppression de votre propre compte impossible"' : 'title="Supprimer"' %>
+                  data-bs-toggle="modal"
+                  data-bs-target="#deleteUserModal"
+                  data-id="<%= u.id %>"
+                  data-nom="<%= u.prenom %> <%= u.nom %>"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Créer Utilisateur -->
+<div class="modal fade" id="addUserModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <form method="POST" action="/admin/users" class="modal-content needs-validation" novalidate>
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold"><i class="bi bi-person-plus me-2 text-primary"></i>Créer un utilisateur</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Prénom *</label>
+            <input type="text" name="prenom" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Nom *</label>
+            <input type="text" name="nom" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">E-mail *</label>
+            <input type="email" name="email" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Téléphone</label>
+            <input type="text" name="telephone" class="form-control" placeholder="+212 6XX-XXXXXX">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Service</label>
+            <input type="text" name="service" class="form-control" placeholder="ex: Support Technique">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Rôle *</label>
+            <select name="role" class="form-select" required>
+              <option value="employe">Employé</option>
+              <option value="technicien">Technicien</option>
+              <option value="admin">Administrateur</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Mot de passe *</label>
+            <input type="password" name="password" class="form-control" minlength="6" required>
+            <div class="form-text">6 caractères minimum</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Annuler</button>
+        <button type="submit" class="btn btn-primary">Créer le compte</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Modifier Utilisateur -->
+<div class="modal fade" id="editUserModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <form method="POST" action="" class="modal-content needs-validation" novalidate>
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2 text-primary"></i>Modifier l'utilisateur</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Prénom *</label>
+            <input type="text" name="prenom" id="editUserPrenom" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Nom *</label>
+            <input type="text" name="nom" id="editUserNom" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">E-mail *</label>
+            <input type="email" name="email" id="editUserEmail" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Téléphone</label>
+            <input type="text" name="telephone" id="editUserTel" class="form-control">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Service</label>
+            <input type="text" name="service" id="editUserService" class="form-control">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Rôle *</label>
+            <select name="role" id="editUserRole" class="form-select" required>
+              <option value="employe">Employé</option>
+              <option value="technicien">Technicien</option>
+              <option value="admin">Administrateur</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Nouveau mot de passe</label>
+            <input type="password" name="password" id="editUserPassword" class="form-control" minlength="6" placeholder="Laisser vide pour conserver">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Annuler</button>
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Supprimer Utilisateur -->
+<div class="modal fade" id="deleteUserModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="POST" action="" class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold text-danger"><i class="bi bi-trash me-2"></i>Supprimer l'utilisateur</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body">
+        Confirmez-vous la suppression du compte <strong id="deleteUserLabel"></strong> ?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Annuler</button>
+        <button type="submit" class="btn btn-danger">Supprimer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/layoutBottom') %>

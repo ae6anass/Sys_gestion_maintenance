@@ -1,0 +1,272 @@
+<%- include('../partials/layoutTop') %>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">Parc des Équipements</h2>
+    <div class="d-flex flex-wrap gap-2 mt-1">
+      <span class="badge bg-secondary-subtle text-dark border">Total : <strong><%= summary.total %></strong></span>
+      <span class="badge bg-success-subtle text-success border border-success-subtle">Fonctionnels : <strong><%= summary.fonctionnels %></strong></span>
+      <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">En maintenance : <strong><%= summary.en_maintenance %></strong></span>
+      <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Hors service : <strong><%= summary.hors_service %></strong></span>
+    </div>
+  </div>
+  <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addEquipementModal">
+    <i class="bi bi-plus-lg me-1"></i>Nouvel équipement
+  </button>
+</div>
+
+<!-- Filtres -->
+<div class="card admin-card shadow-sm mb-4">
+  <div class="card-body">
+    <form method="GET" action="/admin/equipements" class="row g-2 align-items-end">
+      <div class="col-12 col-md-4">
+        <label class="form-label small fw-semibold text-muted">Recherche (N° ou Nom)</label>
+        <input type="text" name="search" class="form-control" placeholder="ex: EQ-SRV-001 ou Dell..." value="<%= filters.search %>">
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small fw-semibold text-muted">Type</label>
+        <select name="type" class="form-select">
+          <option value="">Tous</option>
+          <% options.types.forEach((t) => { %>
+            <option value="<%= t %>" <%= filters.type === t ? 'selected' : '' %>><%= t %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small fw-semibold text-muted">Marque</label>
+        <select name="marque" class="form-select">
+          <option value="">Toutes</option>
+          <% options.marques.forEach((m) => { %>
+            <option value="<%= m %>" <%= filters.marque === m ? 'selected' : '' %>><%= m %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small fw-semibold text-muted">État</label>
+        <select name="etat" class="form-select">
+          <option value="">Tous</option>
+          <option value="fonctionnel" <%= filters.etat === 'fonctionnel' ? 'selected' : '' %>>Fonctionnel</option>
+          <option value="en maintenance" <%= filters.etat === 'en maintenance' ? 'selected' : '' %>>En maintenance</option>
+          <option value="hors service" <%= filters.etat === 'hors service' ? 'selected' : '' %>>Hors service</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-dark w-100"><i class="bi bi-funnel me-1"></i>Filtrer</button>
+        <a href="/admin/equipements" class="btn btn-outline-secondary" title="Réinitialiser">
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Tableau -->
+<div class="card admin-card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover table-admin mb-0">
+      <thead>
+        <tr>
+          <th>N° Équipement</th>
+          <th>Nom</th>
+          <th>Type</th>
+          <th>Marque</th>
+          <th>Date d'achat</th>
+          <th>État</th>
+          <th>Pannes</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (equipements.length === 0) { %>
+          <tr>
+            <td colspan="8" class="text-center text-muted py-5">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+              Aucun équipement trouvé avec ces critères.
+            </td>
+          </tr>
+        <% } %>
+        <% equipements.forEach((eq) => { %>
+          <% const dateStr = eq.date_achat ? new Date(eq.date_achat).toISOString().slice(0, 10) : ''; %>
+          <tr>
+            <td class="font-monospace fw-semibold"><%= eq.numero_equipement %></td>
+            <td>
+              <a href="/admin/equipements/<%= eq.id %>" class="fw-semibold text-decoration-none">
+                <%= eq.nom %>
+              </a>
+            </td>
+            <td><%= eq.type %></td>
+            <td><%= eq.marque %></td>
+            <td><%= eq.date_achat ? new Date(eq.date_achat).toLocaleDateString('fr-FR') : '—' %></td>
+            <td>
+              <span class="badge bg-<%= eq.etat === 'fonctionnel' ? 'success' : (eq.etat === 'en maintenance' ? 'warning text-dark' : 'danger') %>">
+                <%= eq.etat %>
+              </span>
+            </td>
+            <td>
+              <span class="badge bg-light text-dark border"><%= eq.total_pannes %></span>
+              <% if (Number(eq.pannes_actives) > 0) { %>
+                <span class="badge bg-danger-subtle text-danger"><%= eq.pannes_actives %> active(s)</span>
+              <% } %>
+            </td>
+            <td class="text-end">
+              <div class="btn-group btn-group-sm">
+                <a href="/admin/equipements/<%= eq.id %>" class="btn btn-outline-info" title="Fiche & Historique">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <button
+                  type="button"
+                  class="btn btn-outline-primary"
+                  data-bs-toggle="modal"
+                  data-bs-target="#editEquipementModal"
+                  data-id="<%= eq.id %>"
+                  data-numero="<%= eq.numero_equipement %>"
+                  data-nom="<%= eq.nom %>"
+                  data-type="<%= eq.type %>"
+                  data-marque="<%= eq.marque %>"
+                  data-date="<%= dateStr %>"
+                  data-etat="<%= eq.etat %>"
+                  title="Modifier"
+                >
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-outline-danger"
+                  data-bs-toggle="modal"
+                  data-bs-target="#deleteEquipementModal"
+                  data-id="<%= eq.id %>"
+                  data-nom="<%= eq.nom %> (<%= eq.numero_equipement %>)"
+                  title="Supprimer"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Ajouter Équipement -->
+<div class="modal fade" id="addEquipementModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <form method="POST" action="/admin/equipements" class="modal-content needs-validation" novalidate>
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold"><i class="bi bi-plus-circle me-2 text-primary"></i>Ajouter un équipement</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Numéro d'équipement *</label>
+            <input type="text" name="numero_equipement" class="form-control" placeholder="ex: EQ-PC-015" required>
+            <div class="invalid-feedback">Ce numéro est obligatoire.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Nom *</label>
+            <input type="text" name="nom" class="form-control" placeholder="ex: Poste Direction 01" required>
+            <div class="invalid-feedback">Le nom est obligatoire.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Type *</label>
+            <input type="text" name="type" class="form-control" placeholder="ex: Ordinateur, Imprimante, Serveur..." required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Marque *</label>
+            <input type="text" name="marque" class="form-control" placeholder="ex: Dell, HP, Cisco..." required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Date d'achat</label>
+            <input type="date" name="date_achat" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">État initial</label>
+            <select name="etat" class="form-select" required>
+              <option value="fonctionnel" selected>Fonctionnel</option>
+              <option value="en maintenance">En maintenance</option>
+              <option value="hors service">Hors service</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Annuler</button>
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Modifier Équipement -->
+<div class="modal fade" id="editEquipementModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <form method="POST" action="" class="modal-content needs-validation" novalidate>
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2 text-primary"></i>Modifier l'équipement</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Numéro d'équipement *</label>
+            <input type="text" name="numero_equipement" id="editEqNumero" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Nom *</label>
+            <input type="text" name="nom" id="editEqNom" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Type *</label>
+            <input type="text" name="type" id="editEqType" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Marque *</label>
+            <input type="text" name="marque" id="editEqMarque" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Date d'achat</label>
+            <input type="date" name="date_achat" id="editEqDate" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">État</label>
+            <select name="etat" id="editEqEtat" class="form-select" required>
+              <option value="fonctionnel">Fonctionnel</option>
+              <option value="en maintenance">En maintenance</option>
+              <option value="hors service">Hors service</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Annuler</button>
+        <button type="submit" class="btn btn-primary">Mettre à jour</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Supprimer Équipement -->
+<div class="modal fade" id="deleteEquipementModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="POST" action="" class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold text-danger"><i class="bi bi-trash me-2"></i>Confirmer la suppression</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body">
+        Êtes-vous sûr de vouloir supprimer l'équipement <strong id="deleteEqLabel"></strong> ?
+        <div class="alert alert-warning small mt-3 mb-0">
+          <i class="bi bi-exclamation-triangle me-1"></i>Toutes les pannes et interventions liées à cet équipement seront également supprimées.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Annuler</button>
+        <button type="submit" class="btn btn-danger">Supprimer définitivement</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/layoutBottom') %>

@@ -1,0 +1,63 @@
+<%- include('../partials/layoutTop') %>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">Centre de Notifications</h2>
+    <p class="text-muted small mb-0">Alertes de nouvelles pannes, assignations et clôtures d'interventions</p>
+  </div>
+  <div class="d-flex gap-2">
+    <div class="btn-group">
+      <a href="/admin/notifications" class="btn btn-sm <%= !onlyUnread ? 'btn-dark' : 'btn-outline-dark' %>">Toutes</a>
+      <a href="/admin/notifications?filtre=non-lues" class="btn btn-sm <%= onlyUnread ? 'btn-dark' : 'btn-outline-dark' %>">Non lues</a>
+    </div>
+    <form action="/admin/notifications/read-all" method="POST" class="m-0">
+      <input type="hidden" name="returnTo" value="/admin/notifications">
+      <button type="submit" class="btn btn-sm btn-primary">
+        <i class="bi bi-check2-all me-1"></i>Tout marquer comme lu
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="card admin-card shadow-sm">
+  <div class="list-group list-group-flush">
+    <% if (notifications.length === 0) { %>
+      <div class="text-center text-muted py-5">
+        <i class="bi bi-bell-slash fs-2 d-block mb-2"></i>
+        Aucune notification à afficher.
+      </div>
+    <% } %>
+    <% notifications.forEach((n) => { %>
+      <div class="list-group-item px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-3 <%= !n.is_read ? 'bg-primary bg-opacity-10' : '' %>">
+        <div class="d-flex align-items-start gap-3">
+          <span class="mt-1 badge rounded-pill <%= !n.is_read ? 'bg-primary' : 'bg-secondary-subtle text-secondary' %>">
+            <i class="bi <%= !n.is_read ? 'bi-bell-fill' : 'bi-check2' %>"></i>
+          </span>
+          <div>
+            <div class="<%= !n.is_read ? 'fw-semibold text-dark' : 'text-secondary' %>"><%= n.message %></div>
+            <small class="text-muted">
+              <i class="bi bi-clock me-1"></i><%= new Date(n.created_at).toLocaleString('fr-FR') %>
+            </small>
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <% if (!n.is_read) { %>
+            <form action="/admin/notifications/<%= n.id %>/read" method="POST" class="m-0">
+              <input type="hidden" name="returnTo" value="/admin/notifications<%= onlyUnread ? '?filtre=non-lues' : '' %>">
+              <button type="submit" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-check-lg me-1"></i>Marquer lue
+              </button>
+            </form>
+          <% } %>
+          <form action="/admin/notifications/<%= n.id %>/delete" method="POST" class="m-0">
+            <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+              <i class="bi bi-trash"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</div>
+
+<%- include('../partials/layoutBottom') %>

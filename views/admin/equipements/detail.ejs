@@ -1,0 +1,102 @@
+<%- include('../partials/layoutTop') %>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <a href="/admin/equipements" class="text-decoration-none small text-muted">
+      <i class="bi bi-arrow-left me-1"></i>Retour aux équipements
+    </a>
+    <h2 class="h4 fw-bold mb-0 mt-1"><%= equipement.nom %></h2>
+  </div>
+  <span class="badge fs-6 bg-<%= equipement.etat === 'fonctionnel' ? 'success' : (equipement.etat === 'en maintenance' ? 'warning text-dark' : 'danger') %>">
+    <%= equipement.etat %>
+  </span>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-lg-4">
+    <div class="card admin-card shadow-sm h-100">
+      <div class="card-header fw-bold">
+        <i class="bi bi-info-circle text-primary me-2"></i>Fiche Technique
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-5 text-muted small">N° Série / Code</dt>
+          <dd class="col-7 font-monospace fw-semibold"><%= equipement.numero_equipement %></dd>
+
+          <dt class="col-5 text-muted small">Type</dt>
+          <dd class="col-7"><%= equipement.type %></dd>
+
+          <dt class="col-5 text-muted small">Marque</dt>
+          <dd class="col-7"><%= equipement.marque %></dd>
+
+          <dt class="col-5 text-muted small">Date d'achat</dt>
+          <dd class="col-7"><%= equipement.date_achat ? new Date(equipement.date_achat).toLocaleDateString('fr-FR') : '—' %></dd>
+
+          <dt class="col-5 text-muted small">Pannes totales</dt>
+          <dd class="col-7 fw-bold"><%= pannes.length %></dd>
+
+          <dt class="col-5 text-muted small">Interventions</dt>
+          <dd class="col-7 fw-bold"><%= interventions.length %></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-8">
+    <div class="card admin-card shadow-sm h-100">
+      <div class="card-header fw-bold">
+        <i class="bi bi-clock-history text-primary me-2"></i>Historique Chronologique des Pannes &amp; Réparations
+      </div>
+      <div class="card-body">
+        <% if (pannes.length === 0) { %>
+          <div class="text-center text-muted py-4">
+            <i class="bi bi-shield-check fs-2 d-block text-success mb-2"></i>
+            Aucune panne signalée pour cet équipement.
+          </div>
+        <% } else { %>
+          <div class="history-timeline">
+            <% pannes.forEach((p) => { %>
+              <div class="history-timeline-item">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                  <span class="fw-semibold">
+                    Panne #<%= p.id %>
+                    <span class="badge ms-1 bg-<%= p.priorite === 'urgente' ? 'danger' : (p.priorite === 'moyenne' ? 'warning text-dark' : 'secondary') %>">
+                      <%= p.priorite %>
+                    </span>
+                    <span class="badge ms-1 bg-<%= p.statut === 'réparée' ? 'success' : (p.statut === 'non réparable' ? 'dark' : 'info text-dark') %>">
+                      <%= p.statut %>
+                    </span>
+                  </span>
+                  <small class="text-muted"><%= new Date(p.date_signalement).toLocaleString('fr-FR') %></small>
+                </div>
+                <p class="mb-1 small"><%= p.description %></p>
+                <div class="small text-muted">
+                  Signalée par : <%= p.demandeur_prenom ? (p.demandeur_prenom + ' ' + p.demandeur_nom) : 'Système' %>
+                  <% if (p.demandeur_service) { %> (<%= p.demandeur_service %>)<% } %>
+                </div>
+
+                <% if (p.intervention_id) { %>
+                  <div class="mt-2 p-2 bg-light rounded border small">
+                    <div class="fw-semibold text-primary">
+                      <i class="bi bi-wrench me-1"></i>Intervention #<%= p.intervention_id %>
+                      — <%= p.tech_nom ? (p.tech_prenom + ' ' + p.tech_nom) : 'Technicien' %>
+                    </div>
+                    <% if (p.description_reparation) { %>
+                      <div class="mt-1"><%= p.description_reparation %></div>
+                    <% } %>
+                    <div class="text-muted mt-1">
+                      <% if (p.duree_reparation) { %>Durée : <strong><%= p.duree_reparation %></strong> • <% } %>
+                      <% if (p.pieces_remplacees) { %>Pièces : <strong><%= p.pieces_remplacees %></strong><% } %>
+                    </div>
+                  </div>
+                <% } %>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/layoutBottom') %>

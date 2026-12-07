@@ -1,0 +1,202 @@
+<%- include('../partials/layoutTop') %>
+
+<%
+  const exportParams = new URLSearchParams();
+  if (filters.date_from) exportParams.set('date_from', filters.date_from);
+  if (filters.date_to) exportParams.set('date_to', filters.date_to);
+  if (filters.equipement_id) exportParams.set('equipement_id', filters.equipement_id);
+  if (filters.technicien_id) exportParams.set('technicien_id', filters.technicien_id);
+  if (filters.statut) exportParams.set('statut', filters.statut);
+  const exportQuery = exportParams.toString();
+%>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">Historique des Réparations &amp; Statistiques</h2>
+    <p class="text-muted small mb-0">Archive des pannes clôturées, durée moyenne de réparation et équipements les plus touchés</p>
+  </div>
+  <a href="/admin/historique/export.csv<%= exportQuery ? '?' + exportQuery : '' %>" class="btn btn-success">
+    <i class="bi bi-file-earmark-spreadsheet me-1"></i>Exporter CSV
+  </a>
+</div>
+
+<!-- KPIs Historique -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card kpi-card shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small fw-semibold">Pannes clôturées</div>
+        <div class="h3 fw-bold mb-0 mt-1"><%= summary.totalCloturees %></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card kpi-card shadow-sm h-100 border-start border-success border-4">
+      <div class="card-body">
+        <div class="text-muted small fw-semibold">Réparées</div>
+        <div class="h3 fw-bold mb-0 mt-1 text-success"><%= summary.repareesCount %></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card kpi-card shadow-sm h-100 border-start border-secondary border-4">
+      <div class="card-body">
+        <div class="text-muted small fw-semibold">Non réparables</div>
+        <div class="h3 fw-bold mb-0 mt-1 text-dark"><%= summary.nonReparablesCount %></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card kpi-card shadow-sm h-100 border-start border-primary border-4">
+      <div class="card-body">
+        <div class="text-muted small fw-semibold">Durée moyenne</div>
+        <div class="h3 fw-bold mb-0 mt-1 text-primary"><%= summary.avgDurationFormatted %></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Filtres -->
+<div class="card admin-card shadow-sm mb-4">
+  <div class="card-body">
+    <form method="GET" action="/admin/historique" class="row g-2 align-items-end">
+      <div class="col-6 col-md-2">
+        <label class="form-label small fw-semibold text-muted">Du</label>
+        <input type="date" name="date_from" class="form-control" value="<%= filters.date_from %>">
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small fw-semibold text-muted">Au</label>
+        <input type="date" name="date_to" class="form-control" value="<%= filters.date_to %>">
+      </div>
+      <div class="col-12 col-md-3">
+        <label class="form-label small fw-semibold text-muted">Équipement</label>
+        <select name="equipement_id" class="form-select">
+          <option value="">Tous</option>
+          <% equipements.forEach((eq) => { %>
+            <option value="<%= eq.id %>" <%= String(filters.equipement_id) === String(eq.id) ? 'selected' : '' %>>
+              <%= eq.numero_equipement %> — <%= eq.nom %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small fw-semibold text-muted">Technicien</label>
+        <select name="technicien_id" class="form-select">
+          <option value="">Tous</option>
+          <% technicians.forEach((t) => { %>
+            <option value="<%= t.id %>" <%= String(filters.technicien_id) === String(t.id) ? 'selected' : '' %>>
+              <%= t.prenom %> <%= t.nom %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="col-6 col-md-1">
+        <label class="form-label small fw-semibold text-muted">Issue</label>
+        <select name="statut" class="form-select">
+          <option value="">Toutes</option>
+          <option value="réparée" <%= filters.statut === 'réparée' ? 'selected' : '' %>>Réparée</option>
+          <option value="non réparable" <%= filters.statut === 'non réparable' ? 'selected' : '' %>>Non réparable</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-dark w-100"><i class="bi bi-funnel me-1"></i>Filtrer</button>
+        <a href="/admin/historique" class="btn btn-outline-secondary" title="Réinitialiser">
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Table Archive -->
+  <div class="col-12 col-xl-8">
+    <div class="card admin-card shadow-sm">
+      <div class="card-header fw-bold">
+        <i class="bi bi-archive me-2 text-primary"></i>Interventions Clôturées (<%= records.length %>)
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover table-admin mb-0">
+          <thead>
+            <tr>
+              <th>Équipement</th>
+              <th>Date</th>
+              <th>Technicien</th>
+              <th>Durée</th>
+              <th>Résumé réparation</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (records.length === 0) { %>
+              <tr>
+                <td colspan="6" class="text-center text-muted py-5">Aucune intervention clôturée sur cette période.</td>
+              </tr>
+            <% } %>
+            <% records.forEach((r) => { %>
+              <tr>
+                <td>
+                  <a href="/admin/equipements/<%= r.equipement_id %>" class="fw-semibold text-decoration-none">
+                    <%= r.equipement_nom || ('#' + r.equipement_id) %>
+                  </a>
+                  <div class="small text-muted font-monospace"><%= r.numero_equipement || '' %></div>
+                </td>
+                <td class="small">
+                  <%= r.date_intervention ? new Date(r.date_intervention).toLocaleDateString('fr-FR') : new Date(r.date_signalement).toLocaleDateString('fr-FR') %>
+                </td>
+                <td class="small">
+                  <%= r.tech_nom ? (r.tech_prenom + ' ' + r.tech_nom) : '—' %>
+                </td>
+                <td class="small fw-semibold"><%= r.duree_reparation || '—' %></td>
+                <td style="max-width: 240px;">
+                  <div class="small"><%= r.description_reparation || r.panne_description %></div>
+                  <% if (r.pieces_remplacees) { %>
+                    <small class="text-muted">Pièces : <%= r.pieces_remplacees %></small>
+                  <% } %>
+                </td>
+                <td>
+                  <span class="badge bg-<%= r.statut === 'réparée' ? 'success' : 'dark' %>">
+                    <%= r.statut %>
+                  </span>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Classement des équipements les plus défaillants -->
+  <div class="col-12 col-xl-4">
+    <div class="card admin-card shadow-sm">
+      <div class="card-header fw-bold">
+        <i class="bi bi-trophy text-warning me-2"></i>Équipements les plus défaillants
+      </div>
+      <div class="list-group list-group-flush">
+        <% if (topEquipements.length === 0) { %>
+          <div class="p-4 text-center text-muted">Aucune donnée disponible.</div>
+        <% } %>
+        <% topEquipements.forEach((eq, idx) => { %>
+          <a href="/admin/equipements/<%= eq.id %>" class="list-group-item list-group-item-action px-3 py-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <span class="badge bg-light text-dark border me-2">#<%= idx + 1 %></span>
+                <span class="fw-semibold"><%= eq.nom %></span>
+                <div class="small text-muted mt-1">
+                  <%= eq.numero_equipement %> • <%= eq.type %> (<%= eq.marque %>)
+                </div>
+              </div>
+              <div class="text-end">
+                <span class="badge bg-danger rounded-pill"><%= eq.total_pannes %> pannes</span>
+                <div class="small text-muted mt-1"><%= eq.etat %></div>
+              </div>
+            </div>
+          </a>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/layoutBottom') %>

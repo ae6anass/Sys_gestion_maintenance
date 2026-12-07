@@ -1,0 +1,323 @@
+<%- include('./partials/layoutTop') %>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">Vue d'ensemble du parc &amp; de la maintenance</h2>
+    <p class="text-muted small mb-0">Indicateurs clés en temps réel, suivi des pannes urgentes et activité technique</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/admin/pannes" class="btn btn-outline-danger btn-sm">
+      <i class="bi bi-exclamation-triangle me-1"></i>Superviser les pannes
+    </a>
+    <a href="/admin/historique" class="btn btn-primary btn-sm">
+      <i class="bi bi-bar-chart-line me-1"></i>Rapports &amp; Historique
+    </a>
+  </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card kpi-card shadow-sm h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <div class="text-muted small fw-semibold">Total Équipements</div>
+            <div class="h3 fw-bold mb-0 mt-1"><%= kpis.equipements.total %></div>
+          </div>
+          <span class="kpi-icon bg-primary bg-opacity-10 text-primary">
+            <i class="bi bi-pc-display"></i>
+          </span>
+        </div>
+        <div class="d-flex flex-wrap gap-1 mt-2">
+          <span class="badge bg-success-subtle text-success border border-success-subtle">
+            <%= kpis.equipements.fonctionnels %> fonctionnels
+          </span>
+          <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+            <%= kpis.equipements.en_maintenance %> en maint.
+          </span>
+          <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+            <%= kpis.equipements.hors_service %> HS
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card kpi-card shadow-sm h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <div class="text-muted small fw-semibold">Pannes Ouvertes</div>
+            <div class="h3 fw-bold mb-0 mt-1"><%= kpis.pannes.ouvertes %></div>
+          </div>
+          <span class="kpi-icon bg-warning bg-opacity-10 text-warning">
+            <i class="bi bi-exclamation-circle"></i>
+          </span>
+        </div>
+        <div class="small text-muted mt-2">
+          Dont <strong class="text-danger"><%= kpis.pannes.urgentes_ouvertes %> urgente(s)</strong> et
+          <strong><%= kpis.pannes.signalees %> non assignée(s)</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card kpi-card shadow-sm h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <div class="text-muted small fw-semibold">Interventions en cours</div>
+            <div class="h3 fw-bold mb-0 mt-1 text-info-emphasis"><%= kpis.pannes.interventions_actives %></div>
+          </div>
+          <span class="kpi-icon bg-info bg-opacity-10 text-info">
+            <i class="bi bi-wrench-adjustable-circle"></i>
+          </span>
+        </div>
+        <div class="small text-muted mt-2">
+          <a href="/admin/interventions" class="text-decoration-none">Voir toutes les interventions →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card kpi-card shadow-sm h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <div class="text-muted small fw-semibold">Taux de résolution</div>
+            <div class="h3 fw-bold mb-0 mt-1 text-success"><%= kpis.pannes.taux_resolution %>%</div>
+          </div>
+          <span class="kpi-icon bg-success bg-opacity-10 text-success">
+            <i class="bi bi-check2-circle"></i>
+          </span>
+        </div>
+        <div class="small text-muted mt-2">
+          <strong><%= kpis.pannes.reparees %></strong> réparée(s) sur <%= kpis.pannes.total %> pannes
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Graphiques Chart.js -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-lg-6">
+    <div class="card admin-card shadow-sm h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-bold small text-uppercase text-muted">Pannes par statut</span>
+        <i class="bi bi-pie-chart text-primary"></i>
+      </div>
+      <div class="card-body">
+        <div class="chart-box">
+          <canvas id="chartPannesStatus"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card admin-card shadow-sm h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-bold small text-uppercase text-muted">Pannes par priorité</span>
+        <i class="bi bi-exclamation-diamond text-danger"></i>
+      </div>
+      <div class="card-body">
+        <div class="chart-box">
+          <canvas id="chartPannesPriority"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card admin-card shadow-sm h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-bold small text-uppercase text-muted">Tendance (6 derniers mois)</span>
+        <i class="bi bi-graph-up text-primary"></i>
+      </div>
+      <div class="card-body">
+        <div class="chart-box">
+          <canvas id="chartMonthlyTrend"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card admin-card shadow-sm h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-bold small text-uppercase text-muted">Top équipements en panne</span>
+        <i class="bi bi-bar-chart text-primary"></i>
+      </div>
+      <div class="card-body">
+        <div class="chart-box">
+          <canvas id="chartTopEquipements"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Pannes urgentes & Activité récente -->
+<div class="row g-3">
+  <div class="col-12 col-xl-7">
+    <div class="card admin-card shadow-sm h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-bold"><i class="bi bi-lightning-charge-fill text-danger me-2"></i>Pannes Urgentes &amp; Non Assignées</span>
+        <a href="/admin/pannes" class="btn btn-sm btn-outline-primary">Tout voir</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover table-admin mb-0">
+          <thead>
+            <tr>
+              <th>Équipement</th>
+              <th>Description</th>
+              <th>Priorité</th>
+              <th>Statut</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (urgentUnassigned.length === 0) { %>
+              <tr>
+                <td colspan="5" class="text-center text-muted py-4">
+                  <i class="bi bi-check2-all fs-4 d-block text-success mb-1"></i>
+                  Aucune panne urgente ou en attente.
+                </td>
+              </tr>
+            <% } %>
+            <% urgentUnassigned.forEach((p) => { %>
+              <tr>
+                <td>
+                  <a href="/admin/equipements/<%= p.equipement_id %>" class="fw-semibold text-decoration-none">
+                    <%= p.equipement_nom || ('Équipement #' + p.equipement_id) %>
+                  </a>
+                  <div class="small text-muted"><%= p.numero_equipement || '' %></div>
+                </td>
+                <td style="max-width: 240px;">
+                  <div class="text-truncate" title="<%= p.description %>"><%= p.description %></div>
+                  <small class="text-muted">
+                    <%= p.demandeur_prenom ? (p.demandeur_prenom + ' ' + p.demandeur_nom) : 'Système' %>
+                  </small>
+                </td>
+                <td>
+                  <span class="badge bg-<%= p.priorite === 'urgente' ? 'danger' : (p.priorite === 'moyenne' ? 'warning text-dark' : 'secondary') %>">
+                    <%= p.priorite.toUpperCase() %>
+                  </span>
+                </td>
+                <td>
+                  <span class="badge bg-<%= p.statut === 'signalée' ? 'danger-subtle text-danger border border-danger-subtle' : 'info-subtle text-info-emphasis border border-info-subtle' %>">
+                    <%= p.statut %>
+                  </span>
+                  <% if (p.tech_nom) { %>
+                    <div class="small text-muted mt-1"><i class="bi bi-person-check me-1"></i><%= p.tech_prenom %> <%= p.tech_nom %></div>
+                  <% } %>
+                </td>
+                <td class="text-end">
+                  <button
+                    type="button"
+                    class="btn btn-sm <%= p.statut === 'signalée' ? 'btn-primary' : 'btn-outline-secondary' %>"
+                    data-bs-toggle="modal"
+                    data-bs-target="#assignTechModal"
+                    data-id="<%= p.id %>"
+                    data-equipement="<%= p.equipement_nom || ('#' + p.equipement_id) %>"
+                    data-description="<%= p.description %>"
+                    data-tech-id=""
+                  >
+                    <i class="bi bi-person-plus me-1"></i><%= p.statut === 'signalée' ? 'Assigner' : 'Réassigner' %>
+                  </button>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-5">
+    <div class="card admin-card shadow-sm h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-bold"><i class="bi bi-activity text-primary me-2"></i>Interventions Récentes</span>
+        <a href="/admin/interventions" class="btn btn-sm btn-outline-secondary">Gérer</a>
+      </div>
+      <div class="list-group list-group-flush">
+        <% if (recentInterventions.length === 0) { %>
+          <div class="p-4 text-center text-muted">Aucune intervention enregistrée.</div>
+        <% } %>
+        <% recentInterventions.forEach((item) => { %>
+          <div class="list-group-item px-3 py-3">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div>
+                <div class="fw-semibold">
+                  <a href="/admin/equipements/<%= item.equipement_id %>" class="text-decoration-none">
+                    <%= item.equipement_nom || ('Équipement #' + item.equipement_id) %>
+                  </a>
+                </div>
+                <div class="small text-muted">
+                  Technicien : <strong><%= item.tech_nom ? (item.tech_prenom + ' ' + item.tech_nom) : 'Non assigné' %></strong>
+                  <% if (item.duree_reparation) { %> • Durée : <%= item.duree_reparation %><% } %>
+                </div>
+              </div>
+              <span class="badge bg-<%= item.statut === 'réparée' ? 'success' : (item.statut === 'non réparable' ? 'dark' : (item.statut === 'en réparation' ? 'warning text-dark' : 'info text-dark')) %>">
+                <%= item.statut %>
+              </span>
+            </div>
+            <% if (item.description_reparation) { %>
+              <p class="small text-secondary mb-1 mt-2 text-truncate"><%= item.description_reparation %></p>
+            <% } %>
+            <small class="text-muted">
+              <i class="bi bi-calendar3 me-1"></i><%= item.date_intervention ? new Date(item.date_intervention).toLocaleString('fr-FR') : '—' %>
+            </small>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Assignation Rapide depuis Dashboard -->
+<div class="modal fade" id="assignTechModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="POST" action="" class="modal-content needs-validation" novalidate>
+      <input type="hidden" name="returnTo" value="/admin/dashboard">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold"><i class="bi bi-person-check me-2 text-primary"></i>Assigner un Technicien</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3 p-3 bg-light rounded border">
+          <div class="fw-semibold" id="assignPanneEquipement"></div>
+          <div class="small text-muted mt-1" id="assignPanneDesc"></div>
+        </div>
+        <div class="mb-3">
+          <label for="assignTechSelect" class="form-label fw-semibold">Technicien</label>
+          <select name="technicien_id" id="assignTechSelect" class="form-select" required>
+            <option value="">-- Choisir un technicien --</option>
+            <% technicians.forEach((t) => { %>
+              <option value="<%= t.id %>">
+                <%= t.prenom %> <%= t.nom %> (<%= t.active_interventions %> intervention(s) active(s))
+              </option>
+            <% }) %>
+          </select>
+          <div class="invalid-feedback">Veuillez sélectionner un technicien.</div>
+        </div>
+        <div class="small text-muted">
+          <i class="bi bi-info-circle me-1"></i>La panne passera en statut <strong>en cours</strong>, l'équipement en <strong>en maintenance</strong> et le technicien sera notifié.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Annuler</button>
+        <button type="submit" class="btn btn-primary">Confirmer l'assignation</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script id="dashboardChartsData" type="application/json"><%- JSON.stringify(charts).replace(/</g, '\\u003c') %></script>
+
+<%- include('./partials/layoutBottom') %>

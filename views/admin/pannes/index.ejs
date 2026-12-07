@@ -1,0 +1,314 @@
+<%- include('../partials/layoutTop') %>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">Supervision des Pannes &amp; Assignation</h2>
+    <p class="text-muted small mb-0">Suivez les signalements, assignez les techniciens et synchronisez l'état du parc</p>
+  </div>
+  <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#addPanneModal">
+    <i class="bi bi-exclamation-triangle me-1"></i>Signaler une panne
+  </button>
+</div>
+
+<!-- Filtres -->
+<div class="card admin-card shadow-sm mb-4">
+  <div class="card-body">
+    <form method="GET" action="/admin/pannes" class="row g-2 align-items-end">
+      <div class="col-12 col-md-3">
+        <label class="form-label small fw-semibold text-muted">Recherche</label>
+        <input type="text" name="search" class="form-control" placeholder="Description, équipement, demandeur..." value="<%= filters.search %>">
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small fw-semibold text-muted">Statut</label>
+        <select name="statut" class="form-select">
+          <option value="">Tous</option>
+          <option value="signalée" <%= filters.statut === 'signalée' ? 'selected' : '' %>>Signalée</option>
+          <option value="en cours" <%= filters.statut === 'en cours' ? 'selected' : '' %>>En cours</option>
+          <option value="en réparation" <%= filters.statut === 'en réparation' ? 'selected' : '' %>>En réparation</option>
+          <option value="réparée" <%= filters.statut === 'réparée' ? 'selected' : '' %>>Réparée</option>
+          <option value="non réparable" <%= filters.statut === 'non réparable' ? 'selected' : '' %>>Non réparable</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small fw-semibold text-muted">Priorité</label>
+        <select name="priorite" class="form-select">
+          <option value="">Toutes</option>
+          <option value="urgente" <%= filters.priorite === 'urgente' ? 'selected' : '' %>>Urgente</option>
+          <option value="moyenne" <%= filters.priorite === 'moyenne' ? 'selected' : '' %>>Moyenne</option>
+          <option value="faible" <%= filters.priorite === 'faible' ? 'selected' : '' %>>Faible</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-3">
+        <label class="form-label small fw-semibold text-muted">Équipement</label>
+        <select name="equipement_id" class="form-select">
+          <option value="">Tous les équipements</option>
+          <% equipements.forEach((eq) => { %>
+            <option value="<%= eq.id %>" <%= String(filters.equipement_id) === String(eq.id) ? 'selected' : '' %>>
+              <%= eq.numero_equipement %> — <%= eq.nom %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="col-12 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-dark w-100"><i class="bi bi-funnel me-1"></i>Filtrer</button>
+        <a href="/admin/pannes" class="btn btn-outline-secondary" title="Réinitialiser">
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Liste des pannes -->
+<div class="card admin-card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover table-admin mb-0">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Équipement</th>
+          <th>Description</th>
+          <th>Demandeur</th>
+          <th>Date</th>
+          <th>Priorité</th>
+          <th>Statut</th>
+          <th>Technicien</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (pannes.length === 0) { %>
+          <tr>
+            <td colspan="9" class="text-center text-muted py-5">Aucune panne ne correspond à vos critères.</td>
+          </tr>
+        <% } %>
+        <% pannes.forEach((p) => { %>
+          <tr>
+            <td class="fw-semibold text-muted">#<%= p.id %></td>
+            <td>
+              <a href="/admin/equipements/<%= p.equipement_id %>" class="fw-semibold text-decoration-none">
+                <%= p.equipement_nom || ('Équipement #' + p.equipement_id) %>
+              </a>
+              <div class="small text-muted font-monospace"><%= p.numero_equipement || '' %></div>
+            </td>
+            <td style="max-width: 260px;">
+              <div class="small"><%= p.description %></div>
+            </td>
+            <td>
+              <div class="small fw-semibold"><%= p.demandeur_prenom ? (p.demandeur_prenom + ' ' + p.demandeur_nom) : 'Système' %></div>
+              <small class="text-muted"><%= p.demandeur_service || '—' %></small>
+            </td>
+            <td class="small"><%= new Date(p.date_signalement).toLocaleDateString('fr-FR') %></td>
+            <td>
+              <span class="badge bg-<%= p.priorite === 'urgente' ? 'danger' : (p.priorite === 'moyenne' ? 'warning text-dark' : 'secondary') %>">
+                <%= p.priorite.toUpperCase() %>
+              </span>
+            </td>
+            <td>
+              <span class="badge bg-<%= p.statut === 'réparée' ? 'success' : (p.statut === 'non réparable' ? 'dark' : (p.statut === 'signalée' ? 'danger-subtle text-danger border border-danger-subtle' : (p.statut === 'en réparation' ? 'warning text-dark' : 'info text-dark'))) %>">
+                <%= p.statut %>
+              </span>
+            </td>
+            <td>
+              <% if (p.tech_nom) { %>
+                <span class="small fw-semibold text-primary">
+                  <i class="bi bi-person-badge me-1"></i><%= p.tech_prenom %> <%= p.tech_nom %>
+                </span>
+              <% } else { %>
+                <span class="badge bg-light text-muted border">Non assigné</span>
+              <% } %>
+            </td>
+            <td class="text-end">
+              <div class="btn-group btn-group-sm">
+                <button
+                  type="button"
+                  class="btn btn-<%= p.technicien_id ? 'outline-secondary' : 'primary' %>"
+                  data-bs-toggle="modal"
+                  data-bs-target="#assignTechModal"
+                  data-id="<%= p.id %>"
+                  data-equipement="<%= p.equipement_nom || ('#' + p.equipement_id) %>"
+                  data-description="<%= p.description %>"
+                  data-tech-id="<%= p.technicien_id || '' %>"
+                  title="Assigner un technicien"
+                >
+                  <i class="bi bi-person-plus"></i>
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-outline-primary"
+                  data-bs-toggle="modal"
+                  data-bs-target="#editPanneModal"
+                  data-id="<%= p.id %>"
+                  data-equipement="<%= p.equipement_nom || ('#' + p.equipement_id) %>"
+                  data-statut="<%= p.statut %>"
+                  data-priorite="<%= p.priorite %>"
+                  title="Modifier statut / priorité"
+                >
+                  <i class="bi bi-sliders"></i>
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-outline-danger"
+                  data-bs-toggle="modal"
+                  data-bs-target="#deletePanneModal"
+                  data-id="<%= p.id %>"
+                  data-equipement="<%= p.equipement_nom || ('#' + p.equipement_id) %>"
+                  title="Supprimer"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Signaler Panne -->
+<div class="modal fade" id="addPanneModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <form method="POST" action="/admin/pannes" class="modal-content needs-validation" novalidate>
+      <input type="hidden" name="returnTo" value="/admin/pannes">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold"><i class="bi bi-exclamation-triangle me-2 text-danger"></i>Signaler une panne</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Équipement concerné *</label>
+            <select name="equipement_id" class="form-select" required>
+              <option value="">-- Sélectionner --</option>
+              <% equipements.forEach((eq) => { %>
+                <option value="<%= eq.id %>"><%= eq.numero_equipement %> — <%= eq.nom %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Demandeur (Employé / Service)</label>
+            <select name="user_id" class="form-select">
+              <option value="">Compte actuel (<%= currentUser ? currentUser.prenom + ' ' + currentUser.nom : 'Admin' %>)</option>
+              <% users.forEach((u) => { %>
+                <option value="<%= u.id %>"><%= u.prenom %> <%= u.nom %> (<%= u.service || u.role %>)</option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Priorité *</label>
+            <select name="priorite" class="form-select" required>
+              <option value="faible">Faible</option>
+              <option value="moyenne" selected>Moyenne</option>
+              <option value="urgente">Urgente</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Description du problème *</label>
+            <textarea name="description" rows="3" class="form-control" placeholder="Décrivez les symptômes observés..." required></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Annuler</button>
+        <button type="submit" class="btn btn-danger">Enregistrer le signalement</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Assigner Technicien -->
+<div class="modal fade" id="assignTechModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="POST" action="" class="modal-content needs-validation" novalidate>
+      <input type="hidden" name="returnTo" value="/admin/pannes">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold"><i class="bi bi-person-check me-2 text-primary"></i>Assigner un Technicien</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3 p-3 bg-light rounded border">
+          <div class="fw-semibold" id="assignPanneEquipement"></div>
+          <div class="small text-muted mt-1" id="assignPanneDesc"></div>
+        </div>
+        <div class="mb-3">
+          <label for="assignTechSelect" class="form-label fw-semibold">Technicien disponible *</label>
+          <select name="technicien_id" id="assignTechSelect" class="form-select" required>
+            <option value="">-- Choisir un technicien --</option>
+            <% technicians.forEach((t) => { %>
+              <option value="<%= t.id %>">
+                <%= t.prenom %> <%= t.nom %> — <%= t.active_interventions %> intervention(s) active(s)
+              </option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="small text-muted">
+          L'équipement passera automatiquement en statut <strong>en maintenance</strong> et une notification sera envoyée au technicien.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Annuler</button>
+        <button type="submit" class="btn btn-primary">Assigner</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Modifier Statut / Priorité -->
+<div class="modal fade" id="editPanneModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="POST" action="" class="modal-content">
+      <input type="hidden" name="returnTo" value="/admin/pannes">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold"><i class="bi bi-sliders me-2 text-primary"></i>Mettre à jour la panne</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body">
+        <p class="fw-semibold mb-3" id="editPanneTitle"></p>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Statut</label>
+          <select name="statut" id="editPanneStatut" class="form-select" required>
+            <option value="signalée">Signalée</option>
+            <option value="en cours">En cours</option>
+            <option value="en réparation">En réparation</option>
+            <option value="réparée">Réparée</option>
+            <option value="non réparable">Non réparable</option>
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label fw-semibold">Priorité</label>
+          <select name="priorite" id="editPannePriorite" class="form-select" required>
+            <option value="faible">Faible</option>
+            <option value="moyenne">Moyenne</option>
+            <option value="urgente">Urgente</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Annuler</button>
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Supprimer Panne -->
+<div class="modal fade" id="deletePanneModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="POST" action="" class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold text-danger"><i class="bi bi-trash me-2"></i>Supprimer la panne</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body">
+        Confirmez-vous la suppression de la panne <strong id="deletePanneLabel"></strong> ?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Annuler</button>
+        <button type="submit" class="btn btn-danger">Supprimer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/layoutBottom') %>
