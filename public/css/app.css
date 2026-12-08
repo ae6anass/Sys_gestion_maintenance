@@ -1,13 +1,13 @@
 :root {
   --sidebar-width: 276px;
-  --sidebar-bg: #131722;
-  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-bg: #ffffff;
+  --sidebar-border: #e5e7eb;
   --accent-color: #dc3545;
 }
 
 body {
   background-color: #f4f6f9;
-  color: #1f2937;
+  color: #111827;
 }
 
 .app-shell {
@@ -17,8 +17,9 @@ body {
 /* Desktop sticky sidepage menu */
 .app-sidebar {
   width: var(--sidebar-width);
-  background: var(--sidebar-bg);
-  color: #e5e7eb;
+  background-color: var(--sidebar-bg) !important;
+  --bs-offcanvas-bg: #ffffff;
+  color: #111827;
   border-right: 1px solid var(--sidebar-border);
   flex-shrink: 0;
 }
@@ -41,16 +42,16 @@ body {
   font-size: 1.05rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #fff;
+  color: #111827;
 }
 
 .sidebar-brand-title span {
-  color: #f03e4d;
+  color: #dc2626;
 }
 
 .sidebar-user-card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
   border-radius: 0.75rem;
 }
 
@@ -73,12 +74,12 @@ body {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #9ca3af;
+  color: #4b5563;
   padding: 0.9rem 0.75rem 0.35rem;
 }
 
 .sidebar-nav .nav-link {
-  color: #cbd5e1;
+  color: #111827;
   font-size: 0.9rem;
   font-weight: 500;
   padding: 0.55rem 0.8rem;
@@ -90,19 +91,19 @@ body {
 }
 
 .sidebar-nav .nav-link:hover {
-  background-color: rgba(255, 255, 255, 0.07);
-  color: #fff;
+  background-color: #f1f5f9;
+  color: #000000;
 }
 
 .sidebar-nav .nav-link.active {
   background: linear-gradient(135deg, #b91c1c, #dc2626);
-  color: #fff;
-  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
 }
 
 .sidebar-footer {
   border-top: 1px solid var(--sidebar-border);
-  background: rgba(0, 0, 0, 0.18);
+  background: #f8fafc;
 }
 
 .app-topbar {

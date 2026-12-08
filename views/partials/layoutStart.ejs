@@ -35,24 +35,24 @@
         <i class="bi bi-wrench-adjustable-circle-fill text-danger fs-4"></i>
         <div>
           <div id="appSidebarLabel" class="sidebar-brand-title">Maintenance<span>App</span></div>
-          <div class="text-secondary" style="font-size: 0.72rem;">Gestion des pannes &amp; parc</div>
+          <div class="text-muted" style="font-size: 0.72rem;">Gestion des pannes &amp; parc</div>
         </div>
       </a>
-      <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="Fermer"></button>
+      <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="Fermer"></button>
     </div>
 
     <div class="p-3 pb-2">
       <% if (user) { %>
-        <div class="sidebar-user-card p-2.5 p-2 d-flex align-items-center gap-2">
+        <div class="sidebar-user-card p-2 d-flex align-items-center gap-2">
           <span class="sidebar-avatar"><%= initials %></span>
           <div class="overflow-hidden">
-            <div class="fw-semibold text-white text-truncate" style="font-size: 0.88rem;">
+            <div class="fw-semibold text-dark text-truncate" style="font-size: 0.88rem;">
               <%= user.prenom %> <%= user.nom %>
             </div>
             <div class="d-flex align-items-center gap-1 flex-wrap">
               <span class="badge <%= roleBadge %>" style="font-size: 0.68rem;"><%= roleLabel %></span>
               <% if (user.service) { %>
-                <span class="text-secondary text-truncate" style="font-size: 0.72rem;"><%= user.service %></span>
+                <span class="text-muted text-truncate" style="font-size: 0.72rem;"><%= user.service %></span>
               <% } %>
             </div>
           </div>
@@ -161,7 +161,7 @@
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link text-danger-emphasis" href="/logout">
+            <a class="nav-link text-danger" href="/logout">
               <i class="bi bi-box-arrow-right"></i><span>Déconnexion</span>
             </a>
           </li>
@@ -182,13 +182,13 @@
 
     <!-- Quick role switcher for seamless preview -->
     <div class="sidebar-footer p-3">
-      <div class="text-secondary mb-2" style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em;">
+      <div class="text-muted fw-semibold mb-2" style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em;">
         Aperçu par rôle (Démo)
       </div>
       <form action="/demo/switch-role" method="POST" class="btn-group w-100" role="group">
-        <button type="submit" name="role" value="admin" class="btn btn-sm <%= user && user.role === 'admin' ? 'btn-danger' : 'btn-outline-secondary text-light' %>">Admin</button>
-        <button type="submit" name="role" value="technicien" class="btn btn-sm <%= user && user.role === 'technicien' ? 'btn-primary' : 'btn-outline-secondary text-light' %>">Tech</button>
-        <button type="submit" name="role" value="employe" class="btn btn-sm <%= user && user.role === 'employe' ? 'btn-success' : 'btn-outline-secondary text-light' %>">Employé</button>
+        <button type="submit" name="role" value="admin" class="btn btn-sm <%= user && user.role === 'admin' ? 'btn-danger' : 'btn-outline-dark' %>">Admin</button>
+        <button type="submit" name="role" value="technicien" class="btn btn-sm <%= user && user.role === 'technicien' ? 'btn-primary' : 'btn-outline-dark' %>">Tech</button>
+        <button type="submit" name="role" value="employe" class="btn btn-sm <%= user && user.role === 'employe' ? 'btn-success' : 'btn-outline-dark' %>">Employé</button>
       </form>
     </div>
   </aside>
