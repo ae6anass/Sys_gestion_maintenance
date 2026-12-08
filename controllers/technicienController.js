@@ -1,4 +1,7 @@
 const Intervention = require('../models/Intervention');
+const Panne = require('../models/Panne');
+const notificationService = require('../services/notificationService');
+const { setFlash } = require('../middleware/authMiddleware');
 
 const getTechId = (req) => (req.user && req.user.id ? req.user.id : 1);
 
@@ -14,10 +17,10 @@ exports.getDashboard = async (req, res) => {
       terminees: myInterventions.filter((i) => i.statut === 'réparée').length
     };
 
-    res.render('technicians/dashboard', { unassignedPannes, myInterventions, stats });
+    return res.render('technicians/dashboard', { unassignedPannes, myInterventions, stats });
   } catch (err) {
     console.error(err);
-    res.status(500).send('Erreur chargement tableau de bord technicien');
+    return res.status(500).send('Erreur chargement tableau de bord technicien');
   }
 };
 
@@ -36,14 +39,14 @@ exports.getPannesList = async (req, res) => {
       myInterventions = myInterventions.filter((i) => i.statut === statut);
     }
 
-    res.render('technicians/pannesList', {
+    return res.render('technicians/pannesList', {
       unassignedPannes,
       myInterventions,
       filters: { priorite: priorite || '', statut: statut || '' }
     });
   } catch (err) {
     console.error(err);
-    res.status(500).send('Erreur chargement de la liste des pannes');
+    return res.status(500).send('Erreur chargement de la liste des pannes');
   }
 };
 
@@ -51,12 +54,17 @@ exports.acceptPanne = async (req, res) => {
   try {
     const techId = getTechId(req);
     const panneId = req.params.id;
+    const panne = await Panne.findById(panneId);
     const interventionId = await Intervention.acceptPanne(panneId, techId);
 
-    res.redirect(`/technicians/interventions/${interventionId}`);
+    if (panne) {
+      await notificationService.notifyAssigned(panne, techId);
+    }
+    setFlash(res, 'success', 'Intervention acceptée. Vous pouvez compléter le rapport technique.');
+    return res.redirect(`/technicians/interventions/${interventionId}`);
   } catch (err) {
     console.error(err);
-    res.status(500).send("Erreur lors de l'acceptation de l'intervention");
+    return res.status(500).send("Erreur lors de l'acceptation de l'intervention");
   }
 };
 
@@ -65,10 +73,10 @@ exports.getInterventionForm = async (req, res) => {
     const intervention = await Intervention.getById(req.params.id);
     if (!intervention) return res.status(404).send('Intervention introuvable');
 
-    res.render('technicians/interventionForm', { intervention });
+    return res.render('technicians/interventionForm', { intervention });
   } catch (err) {
     console.error(err);
-    res.status(500).send('Erreur chargement de la fiche intervention');
+    return res.status(500).send('Erreur chargement de la fiche intervention');
   }
 };
 
@@ -85,7 +93,7 @@ exports.updateIntervention = async (req, res) => {
       equipement_id
     } = req.body;
 
-    await Intervention.updateReport(interventionId, {
+    const updated = await Intervention.updateReport(interventionId, {
       date_intervention,
       description_reparation,
       duree_reparation,
@@ -95,19 +103,24 @@ exports.updateIntervention = async (req, res) => {
       equipement_id
     });
 
-    res.redirect('/technicians/dashboard');
+    if (['réparée', 'non réparable'].includes(statut)) {
+      await notificationService.notifyCompleted(updated, statut);
+    }
+
+    setFlash(res, 'success', `Intervention mise à jour (statut : ${statut}).`);
+    return res.redirect('/technicians/dashboard');
   } catch (err) {
     console.error(err);
-    res.status(500).send('Erreur mise à jour de la réparation');
+    return res.status(500).send('Erreur mise à jour de la réparation');
   }
 };
 
 exports.getEquipmentHistory = async (req, res) => {
   try {
     const { equipement, history } = await Intervention.getEquipmentHistory(req.params.id);
-    res.render('technicians/equipementHistory', { equipement, history });
+    return res.render('technicians/equipementHistory', { equipement, history });
   } catch (err) {
     console.error(err);
-    res.status(500).send("Erreur chargement de l'historique technique");
+    return res.status(500).send("Erreur chargement de l'historique technique");
   }
 };

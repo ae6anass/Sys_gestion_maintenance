@@ -1,0 +1,115 @@
+<% const pageTitle = 'Administration — Supervision Pannes'; %>
+<%- include('../partials/layoutStart', { pageTitle }) %>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h2 class="h4 fw-bold mb-0">Supervision &amp; Affectation des Pannes</h2>
+    <small class="text-muted">Consultez toutes les pannes et assignez un technicien.</small>
+  </div>
+  <a href="/admin/historique" class="btn btn-outline-secondary btn-sm">Historique complet</a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <form method="GET" action="/admin/pannes" class="row g-3 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small fw-bold text-muted">Priorité</label>
+        <select name="priorite" class="form-select">
+          <option value="">Toutes</option>
+          <option value="urgente" <%= filters.priorite === 'urgente' ? 'selected' : '' %>>Urgente</option>
+          <option value="moyenne" <%= filters.priorite === 'moyenne' ? 'selected' : '' %>>Moyenne</option>
+          <option value="faible" <%= filters.priorite === 'faible' ? 'selected' : '' %>>Faible</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-bold text-muted">Statut</label>
+        <select name="statut" class="form-select">
+          <option value="">Tous</option>
+          <option value="signalée" <%= filters.statut === 'signalée' ? 'selected' : '' %>>Signalée</option>
+          <option value="en cours" <%= filters.statut === 'en cours' ? 'selected' : '' %>>En cours</option>
+          <option value="en réparation" <%= filters.statut === 'en réparation' ? 'selected' : '' %>>En réparation</option>
+          <option value="réparée" <%= filters.statut === 'réparée' ? 'selected' : '' %>>Réparée</option>
+          <option value="non réparable" <%= filters.statut === 'non réparable' ? 'selected' : '' %>>Non réparable</option>
+        </select>
+      </div>
+      <div class="col-md-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary w-100">Filtrer</button>
+        <a href="/admin/pannes" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Équipement</th>
+          <th>Panne &amp; Demandeur</th>
+          <th>Priorité</th>
+          <th>Statut</th>
+          <th>Affectation Technicien</th>
+          <th class="text-end">Liens</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% pannes.forEach(p => { %>
+          <tr>
+            <td>
+              <div class="fw-semibold"><%= p.equipement_nom %></div>
+              <small class="text-muted"><%= p.numero_equipement %></small>
+            </td>
+            <td>
+              <div><%= p.description %></div>
+              <small class="text-muted">
+                <%= p.demandeur_prenom %> <%= p.demandeur_nom %> • <%= new Date(p.date_signalement).toLocaleDateString('fr-FR') %>
+              </small>
+            </td>
+            <td>
+              <span class="badge bg-<%= p.priorite === 'urgente' ? 'danger' : (p.priorite === 'moyenne' ? 'warning text-dark' : 'secondary') %>">
+                <%= p.priorite %>
+              </span>
+            </td>
+            <td>
+              <span class="badge bg-<%= p.statut === 'réparée' ? 'success' : (p.statut === 'non réparable' ? 'dark' : 'info text-dark') %>">
+                <%= p.statut %>
+              </span>
+            </td>
+            <td>
+              <% if (!['réparée', 'non réparable'].includes(p.statut)) { %>
+                <form method="POST" action="/admin/pannes/<%= p.id %>/assign" class="d-flex gap-2">
+                  <select name="technicien_id" class="form-select form-select-sm" style="min-width: 150px;" required>
+                    <option value="">-- Choisir --</option>
+                    <% techniciens.forEach(t => { %>
+                      <option value="<%= t.id %>" <%= p.technicien_id === t.id ? 'selected' : '' %>>
+                        <%= t.prenom %> <%= t.nom %>
+                      </option>
+                    <% }) %>
+                  </select>
+                  <button type="submit" class="btn btn-sm btn-dark">Assigner</button>
+                </form>
+              <% } else { %>
+                <span class="text-muted small"><%= p.tech_prenom ? p.tech_prenom + ' ' + p.tech_nom : '—' %></span>
+              <% } %>
+            </td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1">
+                <a href="/technicians/equipements/<%= p.equipement_id %>/historique" class="btn btn-sm btn-outline-secondary" title="Historique">
+                  <i class="bi bi-clock-history"></i>
+                </a>
+                <% if (p.intervention_id) { %>
+                  <a href="/technicians/interventions/<%= p.intervention_id %>" class="btn btn-sm btn-outline-primary" title="Rapport intervention">
+                    <i class="bi bi-file-earmark-text"></i>
+                  </a>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/layoutEnd') %>

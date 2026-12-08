@@ -1,78 +1,128 @@
-const db = require('../config/db');
+const { store, nextId } = require('../config/db');
+
+const PRIORITY_ORDER = { urgente: 0, moyenne: 1, faible: 2 };
+const STATUS_ORDER = {
+  'en cours': 0,
+  'en réparation': 1,
+  'réparée': 2,
+  'non réparable': 3
+};
+
+function enrichIntervention(intervention) {
+  const panne = store.pannes.find((p) => p.id === intervention.panne_id) || {};
+  const equipement = panne.equipement_id
+    ? store.equipements.find((e) => e.id === panne.equipement_id) || {}
+    : {};
+  const demandeur = panne.user_id
+    ? store.users.find((u) => u.id === panne.user_id) || {}
+    : {};
+  const tech = intervention.technicien_id
+    ? store.users.find((u) => u.id === intervention.technicien_id) || {}
+    : {};
+
+  return {
+    ...intervention,
+    panne_id: panne.id || intervention.panne_id,
+    panne_description: panne.description || '',
+    priorite: panne.priorite || 'moyenne',
+    statut: panne.statut || 'en cours',
+    date_signalement: panne.date_signalement || new Date(),
+    demandeur_id: panne.user_id || null,
+    demandeur_nom: demandeur.nom || '',
+    demandeur_prenom: demandeur.prenom || '',
+    demandeur_email: demandeur.email || '',
+    equipement_id: equipement.id || panne.equipement_id || null,
+    equipement_nom: equipement.nom || (panne.equipement_id ? `Équipement #${panne.equipement_id}` : 'Équipement'),
+    numero_equipement: equipement.numero_equipement || '',
+    equipement_type: equipement.type || '',
+    tech_nom: tech.nom || '',
+    tech_prenom: tech.prenom || ''
+  };
+}
 
 class Intervention {
-  // Get all breakdowns available ('signalée') + interventions assigned to this technician
   static async getTechnicianWorkspace(technicienId) {
-    const [unassignedPannes] = await db.query(
-      `SELECT p.*, e.nom AS equipement_nom, e.numero_equipement, e.type AS equipement_type,
-              u.nom AS demandeur_nom, u.prenom AS demandeur_prenom, u.service
-       FROM pannes p
-       LEFT JOIN equipements e ON p.equipement_id = e.id
-       LEFT JOIN users u ON p.user_id = u.id
-       WHERE p.statut = 'signalée'
-       ORDER BY FIELD(p.priorite, 'urgente', 'moyenne', 'faible'), p.date_signalement ASC`
-    );
+    const unassignedPannes = store.pannes
+      .filter((p) => p.statut === 'signalée')
+      .map((p) => {
+        const eq = store.equipements.find((e) => e.id === p.equipement_id) || {};
+        const u = store.users.find((usr) => usr.id === p.user_id) || {};
+        return {
+          ...p,
+          equipement_nom: eq.nom || `Équipement #${p.equipement_id}`,
+          numero_equipement: eq.numero_equipement || '',
+          equipement_type: eq.type || '',
+          demandeur_nom: u.nom || '',
+          demandeur_prenom: u.prenom || '',
+          service: u.service || ''
+        };
+      })
+      .sort((a, b) => {
+        const pDiff = (PRIORITY_ORDER[a.priorite] ?? 9) - (PRIORITY_ORDER[b.priorite] ?? 9);
+        if (pDiff !== 0) return pDiff;
+        return new Date(a.date_signalement) - new Date(b.date_signalement);
+      });
 
-    const [myInterventions] = await db.query(
-      `SELECT i.*, p.description AS panne_description, p.priorite, p.statut, p.date_signalement,
-              e.id AS equipement_id, e.nom AS equipement_nom, e.numero_equipement
-       FROM interventions i
-       JOIN pannes p ON i.panne_id = p.id
-       LEFT JOIN equipements e ON p.equipement_id = e.id
-       WHERE i.technicien_id = ?
-       ORDER BY FIELD(p.statut, 'en cours', 'en réparation', 'réparée', 'non réparable'), i.date_intervention DESC`,
-      [technicienId]
-    );
+    const myInterventions = store.interventions
+      .filter((i) => i.technicien_id === Number(technicienId))
+      .map(enrichIntervention)
+      .sort((a, b) => {
+        const sDiff = (STATUS_ORDER[a.statut] ?? 9) - (STATUS_ORDER[b.statut] ?? 9);
+        if (sDiff !== 0) return sDiff;
+        return new Date(b.date_intervention || 0) - new Date(a.date_intervention || 0);
+      });
 
     return { unassignedPannes, myInterventions };
   }
 
-  // Accept a breakdown: create Intervention and set panne.statut = 'en cours'
-  static async acceptPanne(panneId, technicienId) {
-    const conn = await db.getConnection();
-    try {
-      await conn.beginTransaction();
+  static async assignOrAcceptPanne(panneId, technicienId) {
+    const panne = store.pannes.find((p) => p.id === Number(panneId));
+    if (!panne) throw new Error('Panne introuvable');
 
-      const [result] = await conn.query(
-        `INSERT INTO interventions (panne_id, technicien_id, date_intervention)
-         VALUES (?, ?, NOW())`,
-        [panneId, technicienId]
-      );
-
-      await conn.query(
-        `UPDATE pannes SET statut = 'en cours' WHERE id = ?`,
-        [panneId]
-      );
-
-      await conn.commit();
-      return result.insertId;
-    } catch (err) {
-      await conn.rollback();
-      throw err;
-    } finally {
-      conn.release();
+    let intervention = store.interventions.find((i) => i.panne_id === panne.id);
+    if (intervention) {
+      intervention.technicien_id = Number(technicienId);
+      if (!intervention.date_intervention) {
+        intervention.date_intervention = new Date();
+      }
+    } else {
+      intervention = {
+        id: nextId('interventions'),
+        panne_id: panne.id,
+        technicien_id: Number(technicienId),
+        date_intervention: new Date(),
+        description_reparation: '',
+        duree_reparation: '',
+        pieces_remplacees: ''
+      };
+      store.interventions.push(intervention);
     }
+
+    if (panne.statut === 'signalée') {
+      panne.statut = 'en cours';
+    }
+
+    const eq = store.equipements.find((e) => e.id === panne.equipement_id);
+    if (eq && !['réparée', 'non réparable'].includes(panne.statut)) {
+      eq.etat = 'en maintenance';
+    }
+
+    return intervention.id;
   }
 
-  // Get single intervention details
+  static async acceptPanne(panneId, technicienId) {
+    return Intervention.assignOrAcceptPanne(panneId, technicienId);
+  }
+
   static async getById(interventionId) {
-    const [rows] = await db.query(
-      `SELECT i.*, p.id AS panne_id, p.description AS panne_description, p.priorite, p.statut,
-              p.date_signalement, p.user_id AS demandeur_id,
-              e.id AS equipement_id, e.nom AS equipement_nom, e.numero_equipement, e.type AS equipement_type,
-              u.nom AS demandeur_nom, u.prenom AS demandeur_prenom, u.email AS demandeur_email
-       FROM interventions i
-       JOIN pannes p ON i.panne_id = p.id
-       LEFT JOIN equipements e ON p.equipement_id = e.id
-       LEFT JOIN users u ON p.user_id = u.id
-       WHERE i.id = ?`,
-      [interventionId]
-    );
-    return rows[0];
+    const intervention = store.interventions.find((i) => i.id === Number(interventionId));
+    return intervention ? enrichIntervention(intervention) : null;
   }
 
-  // Update repair report & status (and equipment state if closed)
   static async updateReport(interventionId, data) {
+    const intervention = store.interventions.find((i) => i.id === Number(interventionId));
+    if (!intervention) throw new Error('Intervention introuvable');
+
     const {
       date_intervention,
       description_reparation,
@@ -83,63 +133,61 @@ class Intervention {
       equipement_id
     } = data;
 
-    const conn = await db.getConnection();
-    try {
-      await conn.beginTransaction();
+    intervention.date_intervention = date_intervention ? new Date(date_intervention) : new Date();
+    intervention.description_reparation = description_reparation || '';
+    intervention.duree_reparation = duree_reparation || '';
+    intervention.pieces_remplacees = pieces_remplacees || '';
 
-      await conn.query(
-        `UPDATE interventions
-         SET date_intervention = ?,
-             description_reparation = ?,
-             duree_reparation = ?,
-             pieces_remplacees = ?
-         WHERE id = ?`,
-        [date_intervention, description_reparation, duree_reparation, pieces_remplacees, interventionId]
-      );
-
-      await conn.query(
-        `UPDATE pannes SET statut = ? WHERE id = ?`,
-        [statut, panne_id]
-      );
-
-      if (equipement_id) {
-        if (statut === 'réparée') {
-          await conn.query(`UPDATE equipements SET etat = 'fonctionnel' WHERE id = ?`, [equipement_id]);
-        } else if (statut === 'non réparable') {
-          await conn.query(`UPDATE equipements SET etat = 'hors service' WHERE id = ?`, [equipement_id]);
-        } else {
-          await conn.query(`UPDATE equipements SET etat = 'en maintenance' WHERE id = ?`, [equipement_id]);
-        }
-      }
-
-      await conn.commit();
-    } catch (err) {
-      await conn.rollback();
-      throw err;
-    } finally {
-      conn.release();
+    const targetPanneId = Number(panne_id || intervention.panne_id);
+    const panne = store.pannes.find((p) => p.id === targetPanneId);
+    if (panne && statut) {
+      panne.statut = statut;
     }
+
+    const targetEquipId = Number(equipement_id || (panne ? panne.equipement_id : 0));
+    const eq = store.equipements.find((e) => e.id === targetEquipId);
+    if (eq) {
+      if (statut === 'réparée') eq.etat = 'fonctionnel';
+      else if (statut === 'non réparable') eq.etat = 'hors service';
+      else eq.etat = 'en maintenance';
+    }
+
+    return enrichIntervention(intervention);
   }
 
-  // Technical history for a specific equipment
   static async getEquipmentHistory(equipementId) {
-    const [equipementRows] = await db.query(
-      `SELECT * FROM equipements WHERE id = ?`,
-      [equipementId]
-    );
+    const equipement = store.equipements.find((e) => e.id === Number(equipementId)) || null;
+    const panneIds = store.pannes
+      .filter((p) => p.equipement_id === Number(equipementId))
+      .map((p) => p.id);
 
-    const [history] = await db.query(
-      `SELECT i.*, p.description AS panne_description, p.date_signalement, p.priorite, p.statut,
-              u.nom AS tech_nom, u.prenom AS tech_prenom
-       FROM interventions i
-       JOIN pannes p ON i.panne_id = p.id
-       LEFT JOIN users u ON i.technicien_id = u.id
-       WHERE p.equipement_id = ?
-       ORDER BY i.date_intervention DESC`,
-      [equipementId]
-    );
+    const history = store.interventions
+      .filter((i) => panneIds.includes(i.panne_id))
+      .map(enrichIntervention)
+      .sort((a, b) => new Date(b.date_intervention || 0) - new Date(a.date_intervention || 0));
 
-    return { equipement: equipementRows[0], history };
+    return { equipement, history };
+  }
+
+  static async getAllHistory(filters = {}) {
+    let list = store.interventions.map(enrichIntervention);
+    if (filters.technicien_id) {
+      list = list.filter((i) => i.technicien_id === Number(filters.technicien_id));
+    }
+    if (filters.statut) {
+      list = list.filter((i) => i.statut === filters.statut);
+    }
+    if (filters.q) {
+      const q = filters.q.toLowerCase();
+      list = list.filter(
+        (i) =>
+          i.equipement_nom.toLowerCase().includes(q) ||
+          i.panne_description.toLowerCase().includes(q) ||
+          (i.description_reparation || '').toLowerCase().includes(q) ||
+          (i.pieces_remplacees || '').toLowerCase().includes(q)
+      );
+    }
+    return list.sort((a, b) => new Date(b.date_intervention || b.date_signalement) - new Date(a.date_intervention || a.date_signalement));
   }
 }
 
