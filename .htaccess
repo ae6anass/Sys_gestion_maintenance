@@ -1,0 +1,13 @@
+Options -Indexes
+RewriteEngine On
+
+# Block direct access to internal PHP directories
+RewriteRule ^(config|controllers|middleware|models|services|views)(/|$) - [F,L]
+
+# Map clean asset URLs (/css/..., /js/...) to public/
+RewriteRule ^(css|js|img)/(.*)$ public/$1/$2 [L]
+
+# Route all application paths through the front controller
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]

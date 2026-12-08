@@ -1,4 +1,42 @@
 # Sys_gestion_maintenance
+
+Application unifiée de gestion de maintenance (pannes, interventions, parc équipements, notifications et administration).
+
+## Stack Technique
+
+- **Front-end :** HTML5 + CSS3 + Bootstrap 5.3 + Bootstrap Icons + JavaScript (Vanilla JS)
+- **Back-end :** PHP 8.x (Front Controller `index.php` + `.htaccess`, architecture MVC)
+- **Base de données :** MySQL / MariaDB via **PDO** (`config/db.php`, requêtes préparées)
+
+## Structure du Projet
+
+- `index.php` & `.htaccess` : Routeur central (compatible Apache/XAMPP et `php -S`)
+- `config/` : Configuration (`config.php`), connexion PDO auto-initialisée (`db.php`), schéma SQL (`schema.sql`), données de démo (`seed.php`) et helpers (`helpers.php`)
+- `middleware/` : Authentification par session PHP et contrôle d'accès par rôle (`AuthMiddleware.php`)
+- `models/` : Modèles PDO (`User.php`, `Equipement.php`, `Panne.php`, `Intervention.php`, `Notification.php`)
+- `controllers/` : Contrôleurs (`AuthController.php`, `AdminController.php`, `TechnicienController.php`, `UserController.php`, `NotificationController.php`)
+- `services/` : Service de notifications in-app (`NotificationService.php`)
+- `views/` : Vues HTML5/PHP modulaires (`auth/`, `profile/`, `notifications/`, `admin/`, `technicians/`, `users/`, `partials/`)
+- `public/` : Ressources statiques (`css/app.css`, `js/app.js`)
+
+## Installation & Lancement (XAMPP ou PHP CLI)
+
+1. Démarrez **MySQL** (et **Apache** si vous passez par XAMPP).
+2. Option A — **XAMPP :** Placez ou liez le dossier dans `C:\xampp\htdocs\Sys_gestion_maintenance` et ouvrez `http://localhost/Sys_gestion_maintenance/`.
+3. Option B — **Serveur PHP intégré :**
+   ```bash
+   php -S localhost:8000 index.php
+   ```
+   Puis ouvrez `http://localhost:8000/`.
+4. Au premier accès, `config/db.php` crée automatiquement la base `maintenance`, les tables de `config/schema.sql` et les données de démonstration (ou importez manuellement `config/schema.sql` et exécutez `php config/seed.php`).
+
+**Comptes de démonstration (mot de passe : `password123`) :**
+- **Administrateur :** `admin@maintenance.local`
+- **Technicien :** `technicien@maintenance.local`
+- **Employé :** `employe@maintenance.local`
+
+---
+
 # Répartition Complète des Tâches par Branche (`Projet 8`)
 
 ---
